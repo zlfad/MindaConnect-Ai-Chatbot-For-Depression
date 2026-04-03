@@ -1,0 +1,426 @@
+{% extends "base.html" %}
+{% block container_class %}container-wide{% endblock %}
+{% block content %}
+
+<div class="fade-in">
+    <!-- Hero Section with Background -->
+    <div id="home" class="hero-section"
+        style="position: relative; overflow: hidden; background: linear-gradient(90deg, #cdffd8 0%, #94b9ff 100%);">
+
+        <!-- Decorative Circles -->
+        <style>
+            @keyframes circle-pulse {
+
+                0%,
+                100% {
+                    transform: scale(1);
+                    opacity: 0.5;
+                }
+
+                50% {
+                    transform: scale(1.15);
+                    opacity: 0.7;
+                }
+            }
+        </style>
+        <!-- Top Left Circle (Teal) -->
+        <div
+            style="position: absolute; top: -100px; left: -100px; width: 400px; height: 400px; background: rgba(97, 166, 165, 0.5); border-radius: 50%; z-index: 1; animation: circle-pulse 10s ease-in-out infinite; will-change: transform, opacity;">
+        </div>
+
+        <!-- Bottom Right Circle (Blue) -->
+        <div
+            style="position: absolute; bottom: -150px; right: -100px; width: 500px; height: 500px; background: rgba(97, 166, 165, 0.4); border-radius: 50%; z-index: 1; animation: circle-pulse 12s ease-in-out infinite 1s; will-change: transform, opacity;">
+        </div>
+
+        <div class="hero-container"
+            style="position: relative; z-index: 2; display: flex; flex-direction: row; align-items: center; justify-content: space-between; padding: 80px 40px 0 40px; max-width: 1200px; margin: 0 auto; width: 100%;">
+
+            <!-- Left Content -->
+            <div class="hero-text" style="flex: 1; text-align: left; max-width: 600px; transform: translateY(-40px);">
+                <h1
+                    style="font-family: 'Montserrat', sans-serif; font-size: 3.3rem; font-weight: 900; line-height: 1.1; margin-bottom: 24px; color: #163544; letter-spacing: -0.02em;">
+                    Your Safe Space <br>
+                    To Talk About <br>
+                    Depression
+                </h1>
+
+                <p
+                    style="font-family: 'Inter', sans-serif; font-size: 1.05rem; color: #2d3748; margin-bottom: 48px; line-height: 1.6; max-width: 500px;">
+                    If you're feeling overwhelmed, lost, or just need someone to talk to you're not alone.
+                    MindaConnect is here to support you in a safe, private space.
+                    An LLM-powered AI system for early depression support among university students.
+                </p>
+
+                <div class="hero-buttons" style="display: flex; gap: 16px; flex-wrap: wrap;">
+                    <a href="{{ url_for('auth.register') }}" class="btn"
+                        style="background: #61a6a5; color: white; padding: 12px 32px; font-size: 1rem; border-radius: 50px; font-weight: 500;">
+                        Register
+                    </a>
+                    <a href="{{ url_for('auth.login') }}" class="btn"
+                        style="background: transparent; color: #163544; padding: 12px 32px; font-size: 1rem; border-radius: 50px; font-weight: 500; border: 2px solid #61a6a5;">
+                        Login
+                    </a>
+                </div>
+            </div>
+
+            <!-- Right Content (Robot & Logo Composition) -->
+            <div
+                style="flex: 1; display: flex; justify-content: flex-end; align-items: flex-end; position: relative; height: 600px; perspective: 1000px;">
+
+                <style>
+                    /* Advanced Animation Definitions */
+                    @keyframes float-organic {
+                        0% {
+                            transform: translateY(0) rotate(0deg);
+                        }
+
+                        33% {
+                            transform: translateY(-12px) rotate(1deg);
+                        }
+
+                        67% {
+                            transform: translateY(-5px) rotate(-1deg);
+                        }
+
+                        100% {
+                            transform: translateY(0) rotate(0deg);
+                        }
+                    }
+
+                    @keyframes logo-drift {
+                        0% {
+                            transform: translate(0, 0) scale(1);
+                        }
+
+                        50% {
+                            transform: translate(-10px, -10px) scale(1.05);
+                        }
+
+                        100% {
+                            transform: translate(0, 0) scale(1);
+                        }
+                    }
+
+                    @keyframes particle-float {
+                        0% {
+                            transform: translateY(0) opacity(0);
+                        }
+
+                        20% {
+                            opacity: 0.6;
+                        }
+
+                        80% {
+                            opacity: 0.6;
+                        }
+
+                        100% {
+                            transform: translateY(-100px) opacity(0);
+                        }
+                    }
+
+                    @keyframes slide-up-entrance {
+                        0% {
+                            opacity: 0;
+                            transform: translateY(50px);
+                        }
+
+                        100% {
+                            opacity: 1;
+                            transform: translateY(0);
+                        }
+                    }
+
+                    .robot-3d-wrapper {
+                        transform-style: preserve-3d;
+                        transition: transform 0.1s cubic-bezier(0.2, 0, 0.2, 1);
+                        /* Initial entrance animation */
+                        animation: slide-up-entrance 1s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+                        height: 100%;
+                        display: flex;
+                        align-items: flex-end;
+                    }
+
+                    .robot-inner {
+                        /* Secondary continuous motion */
+                        animation: float-organic 6s ease-in-out infinite;
+                        height: 108%;
+                        margin-bottom: -4px;
+                        will-change: transform;
+                        /* POP-OUT EFFECT: Applied via JS after load */
+                        transition: filter 1s ease-out;
+                    }
+
+                    .robot-inner.ready {
+                        filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.3));
+                    }
+
+                    .logo-layer {
+                        will-change: transform;
+                        /* Continuous background drift */
+                        animation: logo-drift 10s ease-in-out infinite alternate;
+                        /* LOGO DEPTH: Subtle shadow to detach from bg */
+                        filter: drop-shadow(0 4px 12px rgba(97, 166, 165, 0.3));
+                    }
+
+                    .particle {
+                        position: absolute;
+                        background: radial-gradient(circle, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0) 70%);
+                        border-radius: 50%;
+                        pointer-events: none;
+                        z-index: 1;
+                    }
+                </style>
+
+                <!-- Floating Particles -->
+                <div class="particle"
+                    style="width: 15px; height: 15px; top: 20%; left: 10%; animation: particle-float 4s infinite 0s;">
+                </div>
+                <div class="particle"
+                    style="width: 25px; height: 25px; top: 40%; left: 20%; animation: particle-float 6s infinite 1s;">
+                </div>
+                <div class="particle"
+                    style="width: 10px; height: 10px; top: 60%; left: 5%; animation: particle-float 5s infinite 2s;">
+                </div>
+                <div class="particle"
+                    style="width: 20px; height: 20px; top: 30%; left: 40%; animation: particle-float 7s infinite 0.5s;">
+                </div>
+
+                <!-- Background Logo (Watermark) Parallax Layer -->
+                <div id="logo-layer" class="logo-layer"
+                    style="position: absolute; top: 0; right: 0; width: 100%; height: 100%; z-index: 1; transition: transform 0.1s ease-out;">
+                    <img src="{{ url_for('static', filename='only_logo.png') }}" alt=""
+                        style="position: absolute; top: -15%; right: 33%; max-width: 550px; width: 70%; opacity: 0.65;">
+                </div>
+
+                <!-- Robot Mascot 3D Wrapper -->
+                <div id="robot-wrapper" class="robot-3d-wrapper" style="position: relative; z-index: 2;">
+                    <img src="{{ url_for('static', filename='robot.png') }}" alt="MindaConnect Robot"
+                        class="robot-inner" style="height: 108%; width: auto; object-fit: contain;">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <div id="features"
+        style="background: linear-gradient(135deg, var(--bg-tint-1) 0%, var(--bg-tint-2) 100%); padding: 100px 0; scroll-margin-top: 100px;">
+        <div class="container">
+            <div style="text-align: center; margin-bottom: 64px;">
+                <h2
+                    style="font-size: 2.75rem; margin-bottom: 16px; color: #1a202c; font-weight: 800; background: none; -webkit-text-fill-color: #1a202c;">
+                    Our Features</h2>
+                <p style="color: #718096; font-size: 1.15rem; max-width: 600px; margin: 0 auto; font-weight: 500;">
+                    Comprehensive tools designed to support your mental health journey
+                </p>
+            </div>
+
+            <!-- Feature Carousel -->
+            <style>
+                .carousel-container {
+                    position: relative;
+                    width: 100%;
+                    max-width: 900px;
+                    margin: 40px auto;
+                    overflow: hidden;
+                    border-radius: 20px;
+                    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+                    background: white;
+                }
+
+                /* ... existing carousel styles ... */
+                .carousel-track {
+                    display: flex;
+                    transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+                    height: 400px;
+                }
+
+                .carousel-slide {
+                    min-width: 100%;
+                    position: relative;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    overflow: hidden;
+                }
+
+                .carousel-slide img {
+                    width: 100%;
+                    height: 100%;
+                    object-fit: cover;
+                    transition: transform 6s ease;
+                }
+
+                /* Hover effect on image */
+                .carousel-container:hover .carousel-slide img {
+                    transform: scale(1.05);
+                }
+
+                .slide-content-overlay {
+                    position: absolute;
+                    bottom: 0;
+                    left: 0;
+                    width: 100%;
+                    padding: 40px 30px;
+                    background: linear-gradient(to top, rgba(0, 0, 0, 0.85), transparent);
+                    color: white;
+                    z-index: 2;
+                }
+
+                .slide-content-overlay h3 {
+                    color: white;
+                    font-size: 1.8rem;
+                    margin-bottom: 8px;
+                    font-weight: 700;
+                    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+                }
+
+                .slide-content-overlay p {
+                    color: rgba(255, 255, 255, 0.9);
+                    font-size: 1.05rem;
+                    max-width: 600px;
+                    line-height: 1.5;
+                }
+
+                .carousel-indicators {
+                    position: absolute;
+                    bottom: 20px;
+                    right: 30px;
+                    display: flex;
+                    gap: 10px;
+                    z-index: 10;
+                }
+
+                .indicator {
+                    width: 12px;
+                    height: 12px;
+                    border-radius: 50%;
+                    background: rgba(255, 255, 255, 0.4);
+                    cursor: pointer;
+                    transition: all 0.3s ease;
+                    border: 1px solid rgba(255, 255, 255, 0.2);
+                }
+
+                .indicator.active {
+                    background: white;
+                    transform: scale(1.2);
+                    box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+                }
+            </style>
+
+            <div class="carousel-container">
+                <div class="carousel-track" id="track">
+                    <!-- Slide 1: Personalized Tips -->
+                    <div class="carousel-slide">
+                        <img src="{{ url_for('static', filename='personalizedtips.png') }}" alt="Personalized Tips"
+                            loading="lazy">
+                        <div class="slide-content-overlay">
+                            <h3>Personalized Tips</h3>
+                            <p>Get daily mental wellness advice tailored specifically to your needs and current
+                                emotional state.</p>
+                        </div>
+                    </div>
+
+                    <!-- Slide 2: Professional Support -->
+                    <div class="carousel-slide">
+                        <img src="{{ url_for('static', filename='profesionalsupport.png') }}" alt="Professional Support"
+                            loading="lazy">
+                        <div class="slide-content-overlay">
+                            <h3>Professional Support</h3>
+                            <p>Connect with certified mental health professionals for guided therapy and expert
+                                care.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Slide 3: AI Text Analysis -->
+                    <div class="carousel-slide">
+                        <img src="{{ url_for('static', filename='aitextanalysis.jpg') }}" alt="AI Text Analysis"
+                            loading="lazy">
+                        <div class="slide-content-overlay">
+                            <h3>AI Text Analysis</h3>
+                            <p>Our advanced AI understands your written thoughts to provide immediate, relevant
+                                feedback.</p>
+                        </div>
+                    </div>
+
+                    <!-- Slide 4: Assessment (Using assasement.png as requested) -->
+                    <div class="carousel-slide">
+                        <img src="{{ url_for('static', filename='assasement.png') }}" alt="Mental Health Assessment"
+                            loading="lazy">
+                        <div class="slide-content-overlay">
+                            <h3>Quick Assessment</h3>
+                            <p>Take our PHQ-9 based screening to gain clear insights into your mental health status.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="carousel-indicators" id="indicators">
+                    <!-- JS will populate this -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- About Section -->
+    <div id="about"
+        style="background: linear-gradient(135deg, #ADD8E6 0%, #9FE2BF 100%); padding: 100px 0; scroll-margin-top: 100px; position: relative; overflow: hidden;">
+        <!-- Animated decorative circles -->
+        <div
+            style="position: absolute; top: -80px; right: -80px; width: 250px; height: 250px; background: rgba(255, 255, 255, 0.15); border-radius: 50%; box-shadow: 0 0 60px rgba(255, 255, 255, 0.2);">
+        </div>
+        <div
+            style="position: absolute; bottom: -100px; left: -80px; width: 300px; height: 300px; background: rgba(255, 255, 255, 0.12); border-radius: 50%; box-shadow: 0 0 80px rgba(255, 255, 255, 0.15);">
+        </div>
+        <div
+            style="position: absolute; top: 40%; left: 50%; width: 150px; height: 150px; background: rgba(255, 255, 255, 0.08); border-radius: 50%; filter: blur(40px);">
+        </div>
+
+        <div class="container" style="text-align: center; position: relative; z-index: 1;">
+            <h2
+                style="font-size: 2.75rem; margin-bottom: 24px; color: #1a202c; font-weight: 800; background: none; -webkit-text-fill-color: #1a202c;">
+                About MindaConnect</h2>
+            <p
+                style="max-width: 800px; margin: 0 auto; color: #718096; line-height: 1.8; font-size: 1.1rem; font-weight: 500;">
+                MindaConnect is a comprehensive mental health support platform designed specifically
+                for university students. We combine clinical assessments with modern AI technology
+                to provide timely, accessible, and effective support.
+            </p>
+        </div>
+    </div>
+</div>
+
+<style>
+    @media (max-width: 768px) {
+        .hero-container {
+            flex-direction: column !important;
+            text-align: center !important;
+            padding: 60px 20px !important;
+            gap: 40px !important;
+        }
+
+        .hero-text {
+            text-align: center !important;
+        }
+
+        .hero-buttons {
+            justify-content: center !important;
+        }
+
+        .hero-text h1 {
+            font-size: 2.2rem !important;
+        }
+
+        .hero-section {
+            min-height: auto !important;
+            padding: 40px 0 !important;
+        }
+    }
+</style>
+
+<script src="{{ url_for('static', filename='js/landing.js') }}"></script>
+
+{% endblock %}

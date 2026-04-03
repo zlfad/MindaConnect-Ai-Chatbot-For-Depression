@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+
+{% block title %}PHQ-9 Results - MindaConnect{% endblock %}
+
+{% block content %}
+<div class="content">
+    <h1>PHQ-9 Assessment Results</h1>
+
+    <div class="card" style="text-align: center; padding: 40px; margin: 30px 0;">
+        <h2 style="font-size: 48px; margin-bottom: 10px;">{{ result.total_score }}</h2>
+        <h3 style="color: #4a90e2;">{{ result.severity }}</h3>
+        <p style="margin-top: 20px; color: #666;">
+            Assessment completed on {{ result.date.strftime('%B %d, %Y at %I:%M %p') }}
+        </p>
+    </div>
+
+    <div style="margin: 30px 0; padding: 20px; background-color: #f8f9fa; border-radius: 8px;">
+        <h3>Interpretation</h3>
+        <ul style="line-height: 2;">
+            <li><strong>0-4:</strong> None/Minimal - No significant depression</li>
+            <li><strong>5-9:</strong> Mild - Minor depression</li>
+            <li><strong>10-14:</strong> Moderate - Moderate depression</li>
+            <li><strong>15-19:</strong> Moderately Severe - Moderately severe depression</li>
+            <li><strong>20-27:</strong> Severe - Severe depression</li>
+        </ul>
+    </div>
+
+    <style>
+        .result-action-card {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            padding: 30px;
+            border-radius: 16px;
+            margin-top: 40px;
+            transition: transform 0.2s;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            background: linear-gradient(135deg, #f0fdf4 0%, #fff 100%);
+            /* Default to light green base */
+            border: 1px solid var(--primary-color-soft, #bbf7d0);
+        }
+
+        .result-action-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+        }
+
+        .result-action-card.high-risk {
+            /* Using system blue/green gradient background but subtle */
+            background: var(--primary-gradient-soft);
+            border: 1px solid var(--accent-color);
+        }
+
+        .result-action-card.low-risk {
+            background: var(--primary-gradient-soft);
+            border: 1px solid var(--accent-color);
+        }
+
+        .action-title {
+            flex: 0 0 120px;
+            text-align: right;
+            border-right: 2px solid rgba(0, 0, 0, 0.05);
+            padding-right: 24px;
+        }
+
+        .action-title h3 {
+            margin: 0;
+            line-height: 1.1;
+            font-size: 1.25rem;
+            font-weight: 700;
+            /* Gradient text for both to match system theme */
+            background: var(--primary-gradient-strong);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .action-content {
+            flex: 1;
+        }
+
+        .action-content ul {
+            margin: 0;
+            padding-left: 20px;
+            color: var(--text-color);
+            font-size: 0.95rem;
+        }
+
+        .action-content li {
+            margin-bottom: 4px;
+        }
+
+        .action-buttons {
+            flex: 0 0 200px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .action-buttons .btn {
+            width: 100%;
+            text-align: center;
+            padding: 10px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .result-action-card {
+                flex-direction: column;
+                text-align: center;
+                gap: 20px;
+                padding: 24px;
+            }
+
+            .action-title {
+                flex: auto;
+                text-align: center;
+                border-right: none;
+                border-bottom: 2px solid rgba(0, 0, 0, 0.05);
+                padding-right: 0;
+                padding-bottom: 16px;
+                width: 100%;
+            }
+
+            .action-content ul {
+                text-align: left;
+                display: inline-block;
+            }
+
+            .action-buttons {
+                flex: auto;
+                width: 100%;
+            }
+        }
+    </style>
+
+    <div style="margin-top: 30px;">
+        {% if result.severity in ['Moderate', 'Moderately Severe', 'Severe'] %}
+        <div class="result-action-card high-risk">
+            <div class="action-title">
+                <h3>Next<br>Steps</h3>
+            </div>
+            <div class="action-content">
+                <p style="color: var(--heading-color); font-weight: 600; margin-bottom: 12px;">
+                    Your assessment indicates significant distress. We strongly recommend:
+                </p>
+                <ul style="color: var(--text-color);">
+                    <li>Schedule an appointment with a mental health professional</li>
+                    <li>Review personalized mental health tips</li>
+                    <li>Consider speaking with a counselor or therapist</li>
+                    <li>If you're in crisis, please contact a crisis hotline immediately</li>
+                </ul>
+            </div>
+            <div class="action-buttons">
+                <a href="{{ url_for('appointments.book') }}" class="btn btn-primary"
+                    style="background: var(--primary-gradient); border: none; color: #1a202c;">
+                    <i class="fas fa-calendar-check"></i> Book Appointment
+                </a>
+                <a href="{{ url_for('tips.personalized') }}" class="btn"
+                    style="background: white; border: 1px solid var(--accent-color); color: var(--heading-color);">
+                    <i class="fas fa-lightbulb"></i> View Tips
+                </a>
+            </div>
+        </div>
+        {% else %}
+        <div class="result-action-card low-risk">
+            <div class="action-title">
+                <h3>Keep<br>Going</h3>
+            </div>
+            <div class="action-content">
+                <p style="color: var(--heading-color); font-weight: 600; margin-bottom: 12px;">
+                    Your assessment shows minimal signs of depression.
+                </p>
+                <ul style="color: var(--text-color);">
+                    <li>Continue practicing self-care and mindfulness</li>
+                    <li>Review mental health tips for maintaining wellness</li>
+                    <li>Regular check-ins with your assessment (monthly)</li>
+                </ul>
+            </div>
+            <div class="action-buttons">
+                <a href="{{ url_for('tips.personalized') }}" class="btn"
+                    style="background: var(--primary-gradient); border: none; color: #1a202c;">
+                    <i class="fas fa-leaf"></i> View Wellness Tips
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="mt-4">
+        <a href="{{ url_for('phq9.history') }}" class="btn">View Assessment History</a>
+        <a href="{{ url_for('phq9.assessment') }}" class="btn">Take Another Assessment</a>
+    </div>
+</div>
+{% endblock %}

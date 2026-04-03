@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}Assessment Details - MindaConnect{% endblock %}
+
+{% block content %}
+<div class="content">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h1>Assessment Details</h1>
+        <a href="{{ url_for('professional.student_profile', user_id=result.user_id) }}" class="btn btn-outline">Back to
+            Profile</a>
+    </div>
+
+    <div class="card">
+        <div
+            style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding-bottom: 15px; margin-bottom: 20px;">
+            <div>
+                <h2 style="margin: 0; font-size: 1.25rem;">PHQ-9 Depression Screening</h2>
+                <div style="color: #718096; font-size: 0.9rem; margin-top: 5px;">
+                    Date Taken: {{ result.date.strftime('%d %B %Y, %I:%M %p') }}
+                </div>
+            </div>
+            <div style="text-align: right;">
+                <div style="font-size: 0.9rem; color: #718096;">Total Score</div>
+                <div style="font-size: 2rem; font-weight: 700; color: var(--primary-color); line-height: 1;">
+                    {{ result.total_score }}<span style="font-size: 1rem; color: #a0aec0;">/27</span>
+                </div>
+                <div class="badge {% if result.severity == 'Severe' or result.severity == 'High' %}badge-high{% elif result.severity == 'Moderate' %}badge-medium{% else %}badge-low{% endif %}"
+                    style="margin-top: 5px; display: inline-block;">
+                    {{ result.severity }}
+                </div>
+            </div>
+        </div>
+
+        <h3 style="margin-bottom: 15px;">Student Responses</h3>
+        <table class="styled-table" style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="background: #f7fafc;">
+                    <th style="padding: 12px; text-align: left; border-bottom: 2px solid #e2e8f0; width: 70%;">Question
+                    </th>
+                    <th style="padding: 12px; text-align: center; border-bottom: 2px solid #e2e8f0;">Response</th>
+                    <th style="padding: 12px; text-align: center; border-bottom: 2px solid #e2e8f0;">Score</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% set questions = [
+                "Little interest or pleasure in doing things",
+                "Feeling down, depressed, or hopeless",
+                "Trouble falling asleep, staying asleep, or sleeping too much",
+                "Feeling tired or having little energy",
+                "Poor appetite or overeating",
+                "Feeling bad about yourself — or that you are a failure or have let yourself or your family down",
+                "Trouble concentrating on things, such as reading the newspaper or watching television",
+                "Moving or speaking so slowly that other people could have noticed? Or the opposite — being so fidgety
+                or restless that you have been moving around a lot more than usual",
+                "Thoughts that you would be better off dead or of hurting yourself in some way"
+                ] %}
+                {% set answers = ["Not at all", "Several days", "More than half the days", "Nearly every day"] %}
+
+                {% for i in range(9) %}
+                {% set score = scores[i] %}
+                <tr>
+                    <td style="padding: 12px; border-bottom: 1px solid #edf2f7;">
+                        <span style="font-weight: 600; color: #4a5568; margin-right: 8px;">{{ i+1 }}.</span>
+                        {{ questions[i] }}
+                    </td>
+                    <td style="padding: 12px; text-align: center; border-bottom: 1px solid #edf2f7;">
+                        <span class="badge" style="background: #edf2f7; color: #4a5568;">{{ answers[score] }}</span>
+                    </td>
+                    <td
+                        style="padding: 12px; text-align: center; border-bottom: 1px solid #edf2f7; font-weight: bold; color: {% if score >= 2 %}#e53e3e{% else %}#2d3748{% endif %};">
+                        {{ score }}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div
+            style="margin-top: 30px; padding: 15px; background: #fffaf0; border-left: 4px solid #ed8936; border-radius: 4px;">
+            <h4 style="margin: 0 0 10px 0; color: #c05621;">Severity Interpretation</h4>
+            <p style="margin: 0; font-size: 0.9rem; color: #744210;">
+                <strong>{{ result.severity }}:</strong>
+                {% if result.total_score <= 4 %} Monitor; may not require treatment. {% elif result.total_score <=9 %}
+                    Use clinical judgment (symptom duration, functional impairment). {% elif result.total_score <=14 %}
+                    Treatment plan, considering counseling, follow-up and/or pharmacotherapy. {% elif result.total_score
+                    <=19 %} Active treatment with pharmacotherapy and/or psychotherapy. {% else %} Immediate initiation
+                    of pharmacotherapy and, if severe impairment or poor response to therapy, expedited referral to a
+                    mental health specialist for psychotherapy and/or collaborative management. {% endif %} </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

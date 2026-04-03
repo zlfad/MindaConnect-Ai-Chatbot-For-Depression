@@ -1,0 +1,7 @@
+version: "3.1"
+
+rules:
+- rule: Respond to emergency
+  steps:
+  - intent: emergency
+  - action: utter_default

@@ -1,0 +1,149 @@
+version: "3.1"
+
+nlu:
+- intent: suicide_intent
+  examples: |
+    - I want to kill myself
+    - I don't want to live anymore
+    - life is pointless
+    - I wish I was dead
+    - ending it all seems like the only way
+    - I'm going to commit suicide
+    - I have a plan to kill myself
+    - I can't take this anymore, I want to die
+    - thinking about suicide
+    - i want to end my life tonight
+    - everybody would be better off without me
+    - i am going to jump off a building
+    - taking pills to kill myself
+    - goodbye world, i am done
+    - there is no reason to live
+    - i am better off dead
+    - suicide is the only option left
+
+- intent: self_harm
+  examples: |
+    - I want to hurt myself
+    - I've been cutting myself
+    - I want to feel pain
+    - hurting myself helps
+    - I burn myself sometimes
+    - i scratch my skin until it bleeds
+    - punching walls to feel something
+    - i like seeing my own blood
+    - cutting my wrists
+    - banging my head against the wall
+    - self injury helps me cope
+    - i want to inflict pain on myself
+    - burning my arm with a lighter
+    - i can't stop hurting myself
+
+- intent: stress
+  examples: |
+    - I am so stressed
+    - I can't handle this pressure
+    - too much work
+    - overwhelmed
+    - stressed out
+    - so much pressure right now
+    - i feel like exploding from stress
+    - tension headache from work
+    - so many deadlines
+    - i am burning out
+    - too much anxiety lately
+    - can't relax at all
+    - everything is piling up
+    - stress is killing me
+    - i need a break from this pressure
+
+- intent: academic_pressure
+  examples: |
+    - I have too many assignments
+    - exams are coming up and I'm scared
+    - I'm failing my classes
+    - academic burnout
+    - school is too hard
+    - my gpa is dropping
+    - i can't focus on my studies
+    - university is too difficult
+    - i might fail this semester
+    - too much homework
+    - final year project is stressing me out
+    - struggling with my courses
+    - lectures are too hard to follow
+    - academic probation scares me
+    - i am behind on all my submissions
+
+- intent: appointment_request
+  examples: |
+    - I need to see a counselor
+    - book an appointment
+    - when is my next appointment?
+    - schedule a session
+    - I want to talk to a professional
+    - can i meet a therapist?
+    - book a slot for counseling
+    - i need professional help
+    - appointment booking
+    - i want to register for a session
+    - is there a counselor available?
+    - reserve a time slot
+    - i need to see someone face to face
+    - schedule a meeting with a psychologist
+
+- intent: phq9_retake
+  examples: |
+    - I want to retake the test
+    - do the depression test again
+    - retake PHQ-9
+    - check my depression score again
+    - i want to know my depression level
+    - can i do the assessment again?
+    - restart the quiz
+    - i want to update my score
+    - take the screening again
+    - redo the phq9 test
+
+- intent: emergency
+  examples: |
+    - help me please
+    - it's an emergency
+    - I need immediate help
+    - crisis
+    - someone is in danger
+    - please help now
+    - urgent help needed
+    - i need assistance right now
+    - call the police
+    - call an ambulance
+    - this is a crisis situation
+
+- intent: mood_unhappy
+  examples: |
+    - I feel sad
+    - I am depressed
+    - feeling low
+    - not happy
+    - crying all day
+    - feeling down lately
+    - i am so lonely
+    - i feel empty inside
+    - nothing makes me happy
+    - feeling miserable
+    - my heart is broken
+    - i feel hopeless
+    - just having a bad day
+    - feeling blue
+
+- intent: mood_happy
+  examples: |
+    - I feel great
+    - happy today
+    - feeling good
+    - wonderful day
+    - i am doing well
+    - life is good
+    - feeling positive
+    - had a great time
+    - everything is awesome
+    - i feel amazing

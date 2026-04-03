@@ -1,0 +1,843 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="content fade-in">
+    <!-- Privacy Notice (Separate Container) -->
+    <div class="privacy-strip" style="margin-bottom: 20px;">
+        <div class="privacy-content">
+            <i class="fas fa-shield-alt privacy-icon"></i>
+            <span class="privacy-label">PRIVACY NOTICE</span>
+            <span class="privacy-text" style="color: black !important">Your conversations with the AI are private
+                and confidential. Counselors will only be notified if a serious risk to your safety is
+                detected.</span>
+        </div>
+    </div>
+
+    <!-- Hero Banner -->
+    <div class="hero-banner fade-in" style="margin-bottom: 48px;">
+        <div class="hero-content">
+            <!-- Robot Circle -->
+            <div class="robot-container">
+                <div class="robot-circle">
+                    <img src="{{ url_for('static', filename='robotgif.gif') }}" alt="AI Assistant">
+                </div>
+            </div>
+
+            <!-- Welcome Text -->
+            <div class="welcome-text">
+                <h1>Welcome, {{ current_user.name }} 💚</h1>
+                <p>This is a safe, judgment-free space to talk about your feelings.<br>I'm here to listen whenever
+                    you're ready.</p>
+                <div style="display: flex; flex-direction: column; gap: 12px; align-items: flex-start;">
+                    <a href="{{ url_for('chatbot.chat_page') }}" class="chat-btn">Start a conversation</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .hero-banner {
+            position: relative;
+            background-image: url("{{ url_for('static', filename='chatbot banner.jpg') }}");
+            background-size: cover;
+            background-position: center;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15), 0 2px 8px rgba(0, 0, 0, 0.08);
+            color: #1a202c;
+            height: calc(100vh - 240px);
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .privacy-strip {
+            background: #abecd4;
+            backdrop-filter: blur(5px);
+            padding: 14px 24px;
+            border-radius: 14px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+        }
+
+        .privacy-content {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.85rem;
+            color: #1a202c;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .privacy-icon {
+            font-size: 1.2rem;
+            color: #2c5282;
+        }
+
+        .privacy-label {
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+
+        .privacy-text {
+            font-weight: 500;
+            opacity: 0.9;
+        }
+
+        .hero-content {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 80px;
+            /* Space between robot and text */
+            padding: 80px 40px;
+            /* More padding */
+            max-width: 1400px;
+            /* Wider content */
+            margin: 0 auto;
+            width: 100%;
+            position: relative;
+            z-index: 10;
+        }
+
+        .robot-container {
+            flex-shrink: 0;
+        }
+
+        .robot-circle {
+            width: 350px;
+            /* Larger circle */
+            height: 350px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 20px rgba(171, 236, 212, 0.6), 0 0 50px rgba(171, 236, 212, 0.3), 0 10px 25px rgba(0, 0, 0, 0.1);
+            position: relative;
+            z-index: 10;
+            overflow: hidden;
+            /* Fix image bleeding */
+        }
+
+        .robot-circle img {
+            width: 100%;
+            /* Fill the circle */
+            height: 100%;
+            object-fit: cover;
+            /* Cover the area */
+            transform: scale(0.9);
+            /* Slight scale down to not touch edges if needed, or 1.0 */
+        }
+
+        .welcome-text {
+            flex: 1;
+            max-width: 600px;
+            /* Wider text area */
+        }
+
+        .welcome-text h1 {
+            font-size: 2.25rem;
+            /* Larger but softer hierarchy */
+            font-weight: 700;
+            /* Lighter weight */
+            line-height: 1.2;
+            margin-bottom: 24px;
+            color: #2d3748;
+            /* Softer dark gray */
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .welcome-text p {
+            font-size: 1.15rem;
+            /* Readable body text */
+            line-height: 1.6;
+            margin-bottom: 32px;
+            font-weight: 500;
+            color: #4a5568;
+            /* Softer text color */
+        }
+
+        .chat-btn {
+            display: inline-block;
+            background: var(--primary-gradient);
+            color: #000;
+            font-weight: 600;
+            /* Reassuring weight */
+            padding: 18px 40px;
+            border-radius: 50px;
+            font-size: 1.15rem;
+            text-decoration: none;
+            box-shadow: 0 4px 15px rgba(118, 199, 192, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+            /* Removed uppercase text-transform */
+        }
+
+        .chat-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(118, 199, 192, 0.5);
+            background: #6bbeb7;
+            color: #000;
+        }
+
+        @media (max-width: 1024px) {
+            .hero-content {
+                flex-direction: column;
+                text-align: center;
+                gap: 40px;
+                padding: 100px 20px 40px;
+                /* Top padding for privacy strip overlap */
+            }
+
+            .robot-circle {
+                width: 250px;
+                height: 250px;
+            }
+
+            .welcome-text h1 {
+                font-size: 1.8rem;
+                justify-content: center;
+            }
+
+            .welcome-text p {
+                font-size: 1.2rem;
+            }
+
+            .welcome-text {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .privacy-content {
+                flex-wrap: wrap;
+                justify-content: center;
+                text-align: center;
+            }
+
+            .hero-banner {
+                min-height: auto;
+                height: auto;
+                padding-bottom: 40px;
+            }
+        }
+    </style>
+
+    <!-- Stats Grid -->
+    <div class="stats-grid">
+        <!-- PHQ-9 Assessment Card -->
+        <div class="stat-card">
+            <div class="card-header">
+                <div class="icon-box gradient-bg">
+                    <i class="fas fa-chart-bar"></i>
+                </div>
+                <h3>Latest PHQ-9</h3>
+                <a href="{{ url_for('phq9.results', result_id=recent_phq9.id) if recent_phq9 else '#' }}"
+                    class="icon-action">
+                    <i class="fas fa-external-link-alt"></i>
+                </a>
+            </div>
+
+            <div class="card-body">
+                {% if recent_phq9 %}
+                <div class="score-display">
+                    <span class="score-number">{{ recent_phq9.total_score }}</span>
+                    <span class="score-label">Score</span>
+                </div>
+                <div
+                    class="status-badge {% if recent_phq9.severity == 'Severe' %}status-high{% elif recent_phq9.severity == 'Moderate' %}status-medium{% else %}status-low{% endif %}">
+                    {{ recent_phq9.severity }}
+                </div>
+                <p class="date-label">Tested on {{ recent_phq9.date.strftime('%d %b %Y') }}</p>
+                <a href="{{ url_for('phq9.results', result_id=recent_phq9.id) }}" class="btn-text">View Details <i
+                        class="fas fa-arrow-right"></i></a>
+                {% else %}
+                <div class="empty-state">
+                    <p>No assessments yet</p>
+                    <a href="{{ url_for('phq9.assessment') }}" class="btn-primary-sm">Take Test</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Upcoming Appointments Card -->
+        <div class="stat-card">
+            <div class="card-header">
+                <div class="icon-box gradient-bg">
+                    <i class="fas fa-calendar-check"></i>
+                </div>
+                <h3>Appointments</h3>
+                <a href="{{ url_for('appointments.book') }}" class="icon-action" title="Book New">
+                    <i class="fas fa-plus"></i>
+                </a>
+            </div>
+
+            <div class="card-body">
+                {% if upcoming_appointments %}
+                <div class="appointments-list">
+                    {% for appointment in upcoming_appointments[:2] %}
+                    <div class="appointment-row">
+                        <div class="date-box">
+                            <span class="day">{{ appointment.appointment_date.strftime('%d') }}</span>
+                            <span class="month">{{ appointment.appointment_date.strftime('%b') }}</span>
+                        </div>
+                        <div class="appt-info">
+                            <span class="prof-name">Dr. {{ appointment.professional.name }}</span>
+                            <span class="appt-time">{{ appointment.appointment_date.strftime('%H:%M') }}</span>
+                        </div>
+                        <span class="status-dot status-{{ appointment.status|lower }}"
+                            title="{{ appointment.status }}"></span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% if upcoming_appointments|length > 2 %}
+                <a href="{{ url_for('appointments.my_appointments') }}" class="btn-text">View all ({{
+                    upcoming_appointments|length }}) <i class="fas fa-arrow-right"></i></a>
+                {% else %}
+                <a href="{{ url_for('appointments.my_appointments') }}" class="btn-text">Manage <i
+                        class="fas fa-arrow-right"></i></a>
+                {% endif %}
+                {% else %}
+                <div class="empty-state">
+                    <p>No upcoming sessions</p>
+                    <a href="{{ url_for('appointments.book') }}" class="btn-primary-sm">Book Now</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Tip of the Day Card -->
+        <div class="stat-card">
+            <div class="card-header">
+                <div class="icon-box gradient-bg">
+                    <i class="fas fa-lightbulb"></i>
+                </div>
+                <h3>Tip of the Day</h3>
+                <i class="fas fa-star pin-icon" style="color: #ecc94b;"></i>
+            </div>
+
+            <div class="card-body">
+                {% if tip_of_the_day %}
+                <div class="tip-container"
+                    style="background-color: #f8fdff; padding: 16px; border-radius: 12px; border: 1px solid #e6fffa; margin-bottom: 15px;">
+                    <h4 style="font-size: 1.05rem; margin-bottom: 8px; color: #2d3748; font-weight: 700;">{{
+                        tip_of_the_day.title }}</h4>
+                    <p
+                        style="font-size: 0.95rem; color: #4a5568; line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin: 0;">
+                        {{ tip_of_the_day.content }}
+                    </p>
+                </div>
+                <a href="{{ url_for('tips.personalized') }}" class="btn-text">View all tips <i
+                        class="fas fa-arrow-right"></i></a>
+                {% else %}
+                <div class="empty-state">
+                    <p>Unlock daily tips!</p>
+                    <a href="{{ url_for('phq9.assessment') }}" class="btn-primary-sm">Take Assessment</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions Section -->
+    <style>
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-bottom: 48px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            border: 1px solid rgba(0, 0, 0, 0.02);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-header h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #2d3748;
+            margin: 0;
+            flex: 1;
+            margin-left: 12px;
+        }
+
+        .icon-box {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .gradient-bg {
+            background: var(--primary-gradient);
+        }
+
+        .icon-action {
+            color: #a0aec0;
+            transition: color 0.2s;
+            font-size: 0.95rem;
+        }
+
+        .icon-action:hover {
+            color: #4a5568;
+        }
+
+        .card-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .score-display {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .score-number {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: #2d3748;
+            line-height: 1;
+        }
+
+        .score-label {
+            font-size: 0.9rem;
+            color: #718096;
+            font-weight: 500;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .status-high {
+            background: #fed7d7;
+            color: #c53030;
+        }
+
+        .status-medium {
+            background: #feebc8;
+            color: #c05621;
+        }
+
+        .status-low {
+            background: #c6f6d5;
+            color: #2f855a;
+        }
+
+        .date-label {
+            font-size: 0.85rem;
+            color: #a0aec0;
+            margin: 0 0 16px 0;
+        }
+
+        .btn-text {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #4299e1;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: gap 0.2s;
+        }
+
+        .btn-text:hover {
+            gap: 10px;
+        }
+
+        .appointments-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .appointment-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px;
+            background: #f7fafc;
+            border-radius: 12px;
+            transition: background 0.2s;
+        }
+
+        .appointment-row:hover {
+            background: #edf2f7;
+        }
+
+        .date-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            padding: 4px 8px;
+            border-radius: 8px;
+            min-width: 45px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.03);
+        }
+
+        .date-box .day {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #2d3748;
+            line-height: 1;
+        }
+
+        .date-box .month {
+            font-size: 0.7rem;
+            color: #718096;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .appt-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .prof-name {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #2d3748;
+        }
+
+        .appt-time {
+            font-size: 0.8rem;
+            color: #718096;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .status-confirmed {
+            background: #48bb78;
+        }
+
+        .status-pending {
+            background: #ecc94b;
+        }
+
+        .note-paper {
+            background: #fffbeb;
+            /* Light yellow paper */
+            padding: 16px;
+            border-radius: 2px;
+            border-left: 3px solid #ed8936;
+            margin-bottom: 16px;
+            position: relative;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .note-content {
+            font-family: 'Courier New', monospace;
+            font-size: 0.95rem;
+            color: #4a5568;
+            margin: 0 0 8px 0;
+            line-height: 1.5;
+        }
+
+        .note-date {
+            font-size: 0.75rem;
+            color: #a0aec0;
+            font-weight: 600;
+        }
+
+        .pin-icon {
+            color: #cbd5e0;
+            transform: rotate(45deg);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 20px;
+            color: #a0aec0;
+        }
+
+        .btn-primary-sm {
+            display: inline-block;
+            background: var(--primary-gradient);
+            color: black;
+            font-weight: 600;
+            padding: 8px 16px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-size: 0.9rem;
+            margin-top: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+
+    <!-- Quick Actions Section -->
+    <div style="margin-top: 64px;">
+        <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 32px;">
+            <h2
+                style="font-size: 2.25rem; margin: 0; color: #1a202c; font-weight: 700; background: none; -webkit-text-fill-color: #1a202c;">
+                Quick Actions</h2>
+            <div style="flex: 1; height: 3px; background: var(--primary-gradient); border-radius: 2px;"></div>
+        </div>
+        <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px;">
+            <a href="{{ url_for('phq9.assessment') }}" class="card action-card"
+                style="text-decoration: none; color: inherit; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 20px; padding: 36px 28px; background: white;">
+                <div class="action-icon"
+                    style="width: 80px; height: 80px; background: var(--primary-gradient); border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 2.75rem; box-shadow: var(--shadow); transition: var(--transition);">
+                    📋</div>
+                <div>
+                    <h3 style="margin-bottom: 8px; font-size: 1.2rem; font-weight: 700; color: #1a202c;">Take PHQ-9 Test
+                    </h3>
+                    <p style="color: #718096; font-size: 0.95rem; line-height: 1.6; font-weight: 500;">Complete a
+                        depression screening assessment</p>
+                </div>
+            </a>
+
+            <a href="{{ url_for('tips.personalized') }}" class="card action-card"
+                style="text-decoration: none; color: inherit; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 20px; padding: 36px 28px; background: white;">
+                <div class="action-icon"
+                    style="width: 80px; height: 80px; background: var(--primary-gradient); border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 2.75rem; box-shadow: var(--shadow); transition: var(--transition);">
+                    💡</div>
+                <div>
+                    <h3 style="margin-bottom: 8px; font-size: 1.2rem; font-weight: 700; color: #1a202c;">View Tips</h3>
+                    <p style="color: #718096; font-size: 0.95rem; line-height: 1.6; font-weight: 500;">Get personalized
+                        mental health advice</p>
+                </div>
+            </a>
+
+            <a href="{{ url_for('appointments.book') }}" class="card action-card"
+                style="text-decoration: none; color: inherit; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 20px; padding: 36px 28px; background: white;">
+                <div class="action-icon"
+                    style="width: 80px; height: 80px; background: var(--primary-gradient); border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 2.75rem; box-shadow: var(--shadow); transition: var(--transition);">
+                    📅</div>
+                <div>
+                    <h3 style="margin-bottom: 8px; font-size: 1.2rem; font-weight: 700; color: #1a202c;">Book
+                        Appointment</h3>
+                    <p style="color: #718096; font-size: 0.95rem; line-height: 1.6; font-weight: 500;">Schedule with a
+                        professional</p>
+                </div>
+            </a>
+
+            <a href="{{ url_for('chatbot.chat_page') }}" class="card action-card"
+                style="text-decoration: none; color: inherit; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 20px; padding: 36px 28px; background: white;">
+                <div class="action-icon"
+                    style="width: 80px; height: 80px; background: var(--primary-gradient); border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 2.75rem; box-shadow: var(--shadow); transition: var(--transition);">
+                    🤖</div>
+                <div>
+                    <h3 style="margin-bottom: 8px; font-size: 1.2rem; font-weight: 700; color: #1a202c;">AI Chatbot</h3>
+                    <p style="color: #718096; font-size: 0.95rem; line-height: 1.6; font-weight: 500;">Talk to our
+                        mental health assistant</p>
+                </div>
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    @keyframes float {
+
+        0%,
+        100% {
+            transform: translateY(0px);
+        }
+
+        50% {
+            transform: translateY(-12px);
+        }
+    }
+
+
+    @keyframes wiggle {
+
+        0%,
+        100% {
+            transform: rotate(15deg);
+        }
+
+        25% {
+            transform: rotate(20deg);
+        }
+
+        75% {
+            transform: rotate(10deg);
+        }
+    }
+
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @media (max-width: 768px) {
+        .privacy-chat-container {
+            grid-template-columns: 1fr !important;
+            gap: 24px !important;
+        }
+    }
+
+    .stat-card {
+        animation: slideUp 0.6s ease-out backwards;
+    }
+
+    .stat-card:nth-child(1) {
+        animation-delay: 0.1s;
+    }
+
+    .stat-card:nth-child(2) {
+        animation-delay: 0.2s;
+    }
+
+    .stat-card:nth-child(3) {
+        animation-delay: 0.3s;
+    }
+
+    .action-card {
+        animation: slideUp 0.6s ease-out backwards;
+    }
+
+    .action-card:nth-child(1) {
+        animation-delay: 0.1s;
+    }
+
+    .action-card:nth-child(2) {
+        animation-delay: 0.2s;
+    }
+
+    .action-card:nth-child(3) {
+        animation-delay: 0.3s;
+    }
+
+    .action-card:nth-child(4) {
+        animation-delay: 0.4s;
+    }
+
+    .appointment-item:hover {
+        transform: translateX(4px);
+        border-color: rgba(148, 185, 255, 0.4) !important;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .note-item:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow);
+    }
+
+    .action-card:hover .action-icon {
+        transform: scale(1.1) rotate(5deg);
+        box-shadow: var(--shadow-lg);
+    }
+</style>
+
+<script>
+    // Add entrance animations on scroll
+    document.addEventListener('DOMContentLoaded', function () {
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver(function (entries) {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        // Observe all cards
+        document.querySelectorAll('.card').forEach(card => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            card.style.transition = 'opacity 0.6s ease-out, transform 0.6s ease-out';
+            observer.observe(card);
+        });
+
+        // Add hover ripple effect to buttons
+        document.querySelectorAll('.btn, button').forEach(btn => {
+            btn.addEventListener('mouseenter', function (e) {
+                const ripple = document.createElement('span');
+                ripple.style.position = 'absolute';
+                ripple.style.borderRadius = '50%';
+                ripple.style.background = 'rgba(255, 255, 255, 0.5)';
+                ripple.style.transform = 'scale(0)';
+                ripple.style.animation = 'ripple 0.6s ease-out';
+                ripple.style.left = e.offsetX + 'px';
+                ripple.style.top = e.offsetY + 'px';
+                ripple.style.width = ripple.style.height = '20px';
+                ripple.style.pointerEvents = 'none';
+                this.appendChild(ripple);
+                setTimeout(() => ripple.remove(), 600);
+            });
+        });
+
+        // Add CSS for ripple animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes ripple {
+                to {
+                    transform: scale(4);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    });
+</script>
+
+{% endblock %}

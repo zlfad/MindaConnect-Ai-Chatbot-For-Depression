@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Accept Appointment - MindaConnect{% endblock %}
+
+{% block content %}
+<div class="content">
+    <div style="max-width: 600px; margin: 0 auto;">
+        <div class="card" style="padding: 30px;">
+            <h2 style="margin-bottom: 20px; color: var(--heading-color);">Accept Appointment Request</h2>
+
+            <div
+                style="background: #f8fafc; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #e2e8f0;">
+                <h4 style="margin: 0 0 10px 0; color: #4a5568;">Appointment Details</h4>
+                <p><strong>Student:</strong> {{ appointment.student.name }}</p>
+                <p><strong>Date & Time:</strong> {{ appointment.appointment_date.strftime('%d %b %Y, %I:%M %p') }}</p>
+                <p><strong>Type:</strong> {{ appointment.appointment_type|title }}</p>
+                <p><strong>Contact:</strong> {{ appointment.contact_details }}</p>
+                {% if appointment.notes %}
+                <p><strong>Notes:</strong> {{ appointment.notes }}</p>
+                {% endif %}
+            </div>
+
+            <form method="POST"
+                action="{{ url_for('appointments.accept_appointment', appointment_id=appointment.id) }}">
+                <div class="form-group">
+                    <label for="meet_link" style="display: block; margin-bottom: 8px; font-weight: 600;">Meeting Link
+                        (Optional)</label>
+                    <input type="url" id="meet_link" name="meet_link" placeholder="https://meet.google.com/..."
+                        style="width: 100%; padding: 10px; border: 1px solid #cbd5e0; border-radius: 6px;">
+                    <small style="color: #718096;">For online sessions, provide the video call link here.</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="counselor_notes" style="display: block; margin-bottom: 8px; font-weight: 600;">Message
+                        to Student (Optional)</label>
+                    <textarea id="counselor_notes" name="counselor_notes" rows="3"
+                        placeholder="e.g. I look forward to meeting you."
+                        style="width: 100%; padding: 10px; border: 1px solid #cbd5e0; border-radius: 6px; font-family: inherit;"></textarea>
+                </div>
+
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <a href="{{ url_for('professional.dashboard') }}" class="btn btn-outline"
+                        style="flex: 1; text-align: center;">Cancel</a>
+                    <button type="submit" class="btn" style="flex: 1;">Confirm & Accept</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,312 @@
+{% extends "base.html" %}
+
+{% block title %}PHQ-9 Assessment - MindaConnect{% endblock %}
+
+{% block content %}
+<div class="assessment-container" style="max-width: 850px; margin: 0 auto; padding-bottom: 60px;">
+
+    <!-- Assessment Intro Context (Google Forms Style) -->
+    <div class="intro-card"
+        style="background: var(--primary-gradient); border-radius: 12px; padding: 24px; text-align: left; margin-bottom: 16px; border: 1px solid #7dd3fc;">
+        <h1 style="font-size: 2rem; color: #111827; margin-bottom: 12px; font-weight: 800; letter-spacing: -0.01em;">
+            Depression Assessment (PHQ-9)
+        </h1>
+
+        <div style="margin-bottom: 12px;">
+            <p style="color: #1f2937; font-size: 1rem; line-height: 1.5; margin-bottom: 0; font-weight: 500;">
+                Over the past two weeks, how often have you been bothered by the following problems?
+            </p>
+        </div>
+
+        <div style="border-top: 2px solid rgba(0,0,0,0.1); padding-top: 12px; margin-top: 12px;">
+            <p style="color: #374151; font-size: 0.95rem; margin: 0; font-weight: 500;">
+                There are no right or wrong answers.
+            </p>
+        </div>
+    </div>
+
+    <!-- Confidential Note (Moved to Top) -->
+    <div class="note-card" style="margin-top: 0; margin-bottom: 24px;">
+        <div style="display: flex; gap: 16px;">
+            <div style="color: #61a6a5; font-size: 1.5rem;"><i class="fas fa-shield-alt"></i></div>
+            <div>
+                <h4 style="margin-bottom: 4px; font-size: 1rem; color: var(--heading-color);">Confidential & Safe</h4>
+                <p style="margin: 0; font-size: 0.9rem; color: var(--text-color-light); line-height: 1.5;">
+                    This assessment is a screening tool, not a diagnosis. Your results are private and used to help
+                    guide your support journey.
+                    If you are in crisis, please seek immediate help.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Separate Progress Container -->
+    <div class="progress-section"
+        style="background: white; border-radius: 12px; padding: 16px 24px; margin-bottom: 24px; border: 1px solid #e2e8f0;">
+        <div
+            style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.85rem; font-weight: 500; color: #4a5568;">
+            <span>Progress</span>
+            <span id="progress-text">0/9 Completed</span>
+        </div>
+        <div style="width: 100%; height: 4px; background: #e2e8f0; border-radius: 2px; overflow: hidden;">
+            <div id="progress-bar"
+                style="height: 100%; width: 0%; background: var(--primary-gradient); transition: width 0.4s ease;">
+            </div>
+        </div>
+    </div>
+
+    <form method="POST" action="{{ url_for('phq9.assessment') }}" id="assessment-form">
+        {% set questions = [
+        'Little interest or pleasure in doing things',
+        'Feeling down, depressed, or hopeless',
+        'Trouble falling asleep or staying asleep, or sleeping too much',
+        'Feeling tired or having little energy',
+        'Poor appetite or overeating',
+        'Feeling bad about yourself - or that you are a failure or have let yourself or your family down',
+        'Trouble concentrating on things, such as reading the newspaper or watching television',
+        'Moving or speaking so slowly that other people could have noticed. Or being so fidgety or restless that you
+        have been moving around a lot more than usual',
+        'Thoughts that you would be better off dead, or thoughts of hurting yourself'
+        ] %}
+
+        {% for i in range(1, 10) %}
+        <div class="question-card fade-in-up" style="animation-delay: {{ i * 0.1 }}s;">
+            <h3
+                style="font-size: 1.15rem; color: var(--heading-color); margin-bottom: 20px; font-weight: 600; line-height: 1.5;">
+                <span
+                    style="display: inline-block; width: 28px; height: 28px; background: #e0f2fe; color: #0284c7; border-radius: 50%; text-align: center; line-height: 28px; font-size: 0.9rem; margin-right: 12px;">{{
+                    i }}</span>
+                {{ questions[i-1] }}
+            </h3>
+
+            <div class="options-grid">
+                {% set options = [
+                ('Not at all', 0),
+                ('Several days', 1),
+                ('More than half', 2),
+                ('Nearly every day', 3)
+                ] %}
+
+                {% for label, value in options %}
+                <label class="option-pill">
+                    <input type="radio" name="q{{ i }}" value="{{ value }}" required onchange="updateProgress()">
+                    <span class="pill-content">
+                        <span class="check-icon"><i class="fas fa-check"></i></span>
+                        <span class="label-text">{{ label }}</span>
+                    </span>
+                </label>
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+
+        <div style="margin-top: 40px;">
+            <button type="submit" class="btn-submit">
+                Complete Assessment <i class="fas fa-arrow-right" style="margin-left: 8px;"></i>
+            </button>
+        </div>
+    </form>
+
+    <!-- Navigation Links (Moved to Bottom) -->
+    <div style="margin-top: 24px;">
+        <a href="{{ url_for('phq9.history') }}" class="btn-history">
+            <i class="fas fa-history" style="margin-right: 8px;"></i> View Assessment History
+        </a>
+    </div>
+</div>
+
+<style>
+    /* Question Card */
+    .question-card {
+        background: white;
+        border-radius: 20px;
+        padding: 32px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+        border: 1px solid rgba(0, 0, 0, 0.02);
+        margin-bottom: 24px;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-history {
+        background: white;
+        color: #64748b;
+        border: 2px solid #e2e8f0;
+        width: 100%;
+        padding: 16px;
+        border-radius: 16px;
+        font-size: 1.05rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: block;
+        text-align: center;
+        text-decoration: none;
+    }
+
+    .btn-history:hover {
+        border-color: #cbd5e0;
+        color: #1e293b;
+        background: #f8fafc;
+        transform: translateY(-2px);
+    }
+
+    .question-card:hover {
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.05);
+    }
+
+    /* Options Grid */
+    .options-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+    }
+
+    @media (max-width: 600px) {
+        .options-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* Option Pill Style */
+    .option-pill {
+        position: relative;
+        cursor: pointer;
+    }
+
+    .option-pill input {
+        position: absolute;
+        opacity: 0;
+        cursor: pointer;
+    }
+
+    .pill-content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 16px 12px;
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        transition: all 0.2s ease;
+        height: 100%;
+    }
+
+    @media (max-width: 600px) {
+        .pill-content {
+            flex-direction: row;
+            justify-content: flex-start;
+            padding: 12px 16px;
+        }
+    }
+
+    .label-text {
+        font-size: 0.9rem;
+        color: var(--text-color);
+        font-weight: 500;
+        text-align: center;
+    }
+
+    .check-icon {
+        font-size: 0;
+        color: white;
+        background: var(--primary-color);
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 8px;
+        opacity: 0;
+        transform: scale(0.5);
+        transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @media (max-width: 600px) {
+        .check-icon {
+            margin-bottom: 0;
+            margin-right: 12px;
+        }
+    }
+
+    /* Selected State */
+    .option-pill input:checked+.pill-content {
+        background: #f0f9ff;
+        border-color: #61a6a5;
+        box-shadow: 0 4px 12px rgba(97, 166, 165, 0.15);
+        transform: translateY(-2px);
+    }
+
+    .option-pill input:checked+.pill-content .label-text {
+        color: #2c5282;
+        font-weight: 600;
+    }
+
+    .option-pill input:checked+.pill-content .check-icon {
+        opacity: 1;
+        transform: scale(1);
+        font-size: 10px;
+        background: #61a6a5;
+    }
+
+    /* Submit Button */
+    .btn-submit {
+        background: var(--primary-gradient);
+        color: #1a202c;
+        width: 100%;
+        padding: 18px;
+        border-radius: 16px;
+        font-size: 1.1rem;
+        font-weight: 700;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(107, 209, 126, 0.3);
+    }
+
+    .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(107, 209, 126, 0.4);
+    }
+
+    /* Note Card */
+    .note-card {
+        margin-top: 40px;
+        background: rgba(255, 255, 255, 0.6);
+        border-radius: 16px;
+        padding: 24px;
+        border: 1px solid rgba(148, 185, 255, 0.2);
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    }
+
+    /* Animations */
+    .fade-in-up {
+        opacity: 0;
+        animation: fadeInUp 0.6s ease-out forwards;
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+
+<script>
+    function updateProgress() {
+        const total = 9;
+        const answered = document.querySelectorAll('input[type="radio"]:checked').length;
+        const percentage = (answered / total) * 100;
+
+        document.getElementById('progress-bar').style.width = percentage + '%';
+        document.getElementById('progress-text').innerText = answered + '/' + total + ' Answered';
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,516 @@
+{% extends "base.html" %}
+
+{% block title %}Counselor Dashboard{% endblock %}
+
+{% block content %}
+<div class="grid fade-in" style="align-items: start;">
+    <!-- Left Column: Analytics & Alerts -->
+    <div style="display: flex; flex-direction: column; gap: 16px; align-self: start;">
+        <!-- Risk Analytics (Pie Chart Only) -->
+        <div class="card" style="padding: 20px;">
+            <h3 style="font-size: 1.1rem; margin-bottom: 12px;">📊 Risk Analytics</h3>
+            <div
+                style="display: flex; justify-content: center; align-items: center; margin: 12px 0; position: relative; width: 100%;">
+                <div style="width: 100%; max-width: 280px; position: relative; aspect-ratio: 1;">
+                    <canvas id="riskChart"></canvas>
+                </div>
+            </div>
+            <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+            <script>
+                document.addEventListener('DOMContentLoaded', function () {
+                    Chart.defaults.font.family = "'Inter', 'Segoe UI', sans-serif";
+                    const riskCtx = document.getElementById('riskChart').getContext('2d');
+                    new Chart(riskCtx, {
+                        type: 'doughnut',
+                        data: {
+                            labels: {{ risk_labels| tojson }},
+                    datasets: [{
+                        data: {{ risk_data| tojson }},
+                    backgroundColor: [
+                        '#ff8a8a', // Error/High
+                        '#f5c679', // Warning/Medium
+                        '#94b9ff', // Accent/Low
+                        '#cdffd8', // Primary Gradient Start
+                        '#e2e8f0'  // Neutral
+                    ],
+                    borderWidth: 0,
+                    hoverOffset: 4
+                            }]
+                        },
+                    options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    aspectRatio: 1,
+                    layout: {
+                        padding: {
+                            top: 10,
+                            bottom: 10
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                usePointStyle: true,
+                                padding: 10,
+                                font: { size: 10 },
+                                boxWidth: 10,
+                                boxHeight: 10
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                            titleColor: '#2d3748',
+                            bodyColor: '#4a5568',
+                            borderColor: '#e2e8f0',
+                            borderWidth: 1,
+                            padding: 12,
+                            displayColors: true,
+                            boxPadding: 6
+                        }
+                    },
+                    cutout: '65%'
+                }
+                    });
+                });
+            </script>
+        </div>
+
+        <style>
+            /* Ensure chart container maintains aspect ratio */
+            #riskChart {
+                width: 100% !important;
+                height: 100% !important;
+            }
+
+            /* Right column auto-fits content */
+            .right-column {
+                height: auto !important;
+            }
+
+            /* Compact card styling for professional dashboard */
+            .grid .card {
+                padding: 20px !important;
+            }
+
+            .grid h3 {
+                font-size: 1.1rem !important;
+                margin-bottom: 12px !important;
+            }
+
+            /* Scrollable content styling */
+            .scrollable-content {
+                scrollbar-width: thin;
+                scrollbar-color: rgba(148, 185, 255, 0.3) transparent;
+            }
+
+            .scrollable-content::-webkit-scrollbar {
+                width: 6px;
+            }
+
+            .scrollable-content::-webkit-scrollbar-track {
+                background: transparent;
+            }
+
+            .scrollable-content::-webkit-scrollbar-thumb {
+                background: rgba(148, 185, 255, 0.3);
+                border-radius: 3px;
+            }
+
+            .scrollable-content::-webkit-scrollbar-thumb:hover {
+                background: rgba(148, 185, 255, 0.5);
+            }
+
+            /* Responsive adjustments for smaller screens */
+            @media (max-width: 768px) {
+                div[style*="max-width: 280px"] {
+                    max-width: 100% !important;
+                }
+            }
+        </style>
+
+        <script>
+            // Handle read more for scrollable content
+            let professionalReadMoreSetup = false;
+            function setupProfessionalReadMore() {
+                // Skip if already setup
+                if (professionalReadMoreSetup) return;
+
+                const scrollableSections = document.querySelectorAll('.scrollable-content');
+
+                scrollableSections.forEach(section => {
+                    // Skip if button already exists
+                    if (section.querySelector('.read-more-btn')) return;
+
+                    const items = section.querySelectorAll('div[style*="padding-bottom"], div[style*="border-left"]');
+                    if (items.length <= 3) return;
+
+                    // Check if content overflows
+                    const originalHeight = section.scrollHeight;
+                    const maxHeight = section.offsetHeight;
+
+                    if (originalHeight > maxHeight) {
+                        // Hide items beyond visible area
+                        let visibleCount = 0;
+                        let currentHeight = 0;
+
+                        items.forEach((item, index) => {
+                            if (currentHeight + item.offsetHeight <= maxHeight - 60) {
+                                visibleCount++;
+                                currentHeight += item.offsetHeight;
+                            } else {
+                                item.style.display = 'none';
+                                item.classList.add('hidden-item');
+                            }
+                        });
+
+                        if (visibleCount < items.length) {
+                            const readMoreBtn = document.createElement('button');
+                            readMoreBtn.className = 'read-more-btn';
+                            readMoreBtn.textContent = 'Show more';
+                            readMoreBtn.setAttribute('data-expanded', 'false');
+                            readMoreBtn.style.cssText = 'margin-top: 10px; padding: 6px 12px; background: var(--primary-gradient); border: none; border-radius: 8px; color: #1a202c; font-weight: 600; cursor: pointer; font-size: 0.8rem; width: 100%; transition: var(--transition);';
+
+                            readMoreBtn.addEventListener('mouseenter', function () {
+                                this.style.transform = 'translateY(-2px)';
+                                this.style.boxShadow = 'var(--shadow)';
+                            });
+
+                            readMoreBtn.addEventListener('mouseleave', function () {
+                                this.style.transform = 'translateY(0)';
+                                this.style.boxShadow = 'none';
+                            });
+
+                            readMoreBtn.addEventListener('click', function () {
+                                const isExpanded = this.getAttribute('data-expanded') === 'true';
+                                const hiddenItems = section.querySelectorAll('.hidden-item');
+
+                                if (isExpanded) {
+                                    // Collapse
+                                    hiddenItems.forEach(item => {
+                                        item.style.display = 'none';
+                                    });
+                                    this.textContent = 'Show more';
+                                    this.setAttribute('data-expanded', 'false');
+                                } else {
+                                    // Expand
+                                    hiddenItems.forEach(item => {
+                                        item.style.display = '';
+                                    });
+                                    this.textContent = 'Show less';
+                                    this.setAttribute('data-expanded', 'true');
+                                }
+                            });
+
+                            section.appendChild(readMoreBtn);
+                        }
+                    }
+                });
+
+                professionalReadMoreSetup = true;
+            }
+
+            window.addEventListener('load', function () {
+                setTimeout(setupProfessionalReadMore, 100);
+            });
+            setTimeout(function () {
+                setTimeout(setupProfessionalReadMore, 100);
+            }, 500);
+        </script>
+
+        <!-- High Risk Alerts (Paginated) -->
+        <div class="card" style="padding: 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <h3
+                    style="font-size: 1.1rem; color: var(--error-color); margin: 0; display: flex; align-items: center; gap: 8px;">
+                    ⚠️ High Priority Alerts
+                </h3>
+                <span class="badge badge-high" style="font-size: 0.75rem; padding: 4px 10px;">{{ alerts|length }}
+                    New</span>
+            </div>
+
+            {% if alerts %}
+            <div style="overflow-x: auto;">
+                <table id="alertsTable" style="margin: 0; font-size: 0.85rem;">
+                    <thead>
+                        <tr>
+                            <th style="padding: 8px 10px; font-size: 0.75rem;">Student</th>
+                            <th style="padding: 8px 10px; font-size: 0.75rem;">Risk Type</th>
+                            <th style="padding: 8px 10px; font-size: 0.75rem;">Detected</th>
+                            <th style="padding: 8px 10px; font-size: 0.75rem;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for alert in alerts %}
+                        <tr class="alert-row">
+                            <td style="padding: 8px 10px;">{{ alert.user.name }}</td>
+                            <td style="padding: 8px 10px;">
+                                <span
+                                    class="badge {% if alert.severity == 'high' %}badge-high{% else %}badge-medium{% endif %}"
+                                    style="font-size: 0.75rem; padding: 4px 8px;">
+                                    {{ alert.risk_type }}
+                                </span>
+                            </td>
+                            <td style="padding: 8px 10px;">{{ alert.timestamp.strftime('%d %b, %H:%M') }}</td>
+                            <td style="padding: 8px 10px;">
+                                <a href="{{ url_for('professional.student_profile', user_id=alert.user_id) }}"
+                                    class="btn btn-sm" style="padding: 6px 12px; font-size: 0.8rem;">Review</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <!-- Pagination Controls -->
+            <div id="alertsPagination"
+                style="display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 16px;">
+            </div>
+            {% else %}
+            <div style="text-align: center; padding: 20px; color: #a0aec0;">
+                <div style="font-size: 1.5rem; margin-bottom: 6px;">👍</div>
+                <p style="font-size: 0.9rem; margin: 0;">No active high-risk alerts. Good job!</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Right Column: Stats & Appointments -->
+    <div class="right-column" style="display: flex; flex-direction: column; gap: 16px; align-self: start;">
+        <!-- Quick Stats / Overview -->
+        <div class="card" style="padding: 20px;">
+            <h3 style="font-size: 1.1rem; margin-bottom: 12px;">Overview</h3>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; text-align: center;">
+                <div style="background: #f7fafc; padding: 12px; border-radius: 10px;">
+                    <div style="font-size: 1.5rem; font-weight: 700; color: var(--accent-color); line-height: 1;">{{
+                        appointments|length }}</div>
+                    <div style="font-size: 0.8rem; color: #718096; margin-top: 4px;">Sessions</div>
+                </div>
+                <div style="background: #fff5f5; padding: 12px; border-radius: 10px;">
+                    <div style="font-size: 1.5rem; font-weight: 700; color: var(--error-color); line-height: 1;">{{
+                        alerts|length }}</div>
+                    <div style="font-size: 0.8rem; color: #718096; margin-top: 4px;">Risks</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Open Bookings (New) -->
+        <div class="card" style="border-left: 4px solid var(--primary-color); padding: 20px;">
+            <h3 style="font-size: 1.1rem; margin-bottom: 12px;">📢 Open Bookings</h3>
+            <div class="scrollable-content">
+                {% if open_appointments %}
+                <div style="display: flex; flex-direction: column; gap: 12px;">
+                    {% for appt in open_appointments %}
+                    <div
+                        style="padding-bottom: 10px; border-bottom: 1px solid #edf2f7; display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+                        <div>
+                            <strong style="font-size: 0.9rem; display: block;">{{ appt.student.name }}</strong>
+                            <div style="font-size: 0.8rem; color: #718096; line-height: 1.3;">
+                                {{ appt.appointment_date.strftime('%d %b, %I:%M %p') }}<br>
+                                <span style="font-size: 0.75rem; color: #4a5568;">{{ appt.appointment_type|title
+                                    }}</span>
+                            </div>
+                        </div>
+                        <div style="text-align: right;">
+                            <a href="{{ url_for('appointments.accept_appointment', appointment_id=appt.id) }}"
+                                class="btn btn-sm btn-primary-gradient"
+                                style="white-space: nowrap; padding: 6px 12px; font-size: 0.75rem; background: var(--primary-gradient); color: #1a202c;">Accept</a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p style="color: #a0aec0; font-size: 0.9rem; margin: 0;">No open booking requests.</p>
+                {% endif %}
+            </div>
+            {% if open_appointments %}
+            <div style="margin-top: 15px; text-align: center;">
+                <a href="{{ url_for('professional.open_bookings') }}" class="btn btn-sm btn-outline"
+                    style="width: 100%;">View All Available Bookings</a>
+            </div>
+            {% endif %}
+        </div>
+
+
+
+        <!-- Upcoming Sessions -->
+        <div class="card" style="padding: 20px;">
+            <h3 style="font-size: 1.1rem; margin-bottom: 12px;">📅 Upcoming Sessions</h3>
+            <div class="scrollable-content">
+                {% if appointments %}
+                <div style="display: flex; flex-direction: column; gap: 12px;">
+                    {% for appt in appointments %}
+                    <div style="border-left: 3px solid var(--accent-color); padding-left: 10px;">
+                        <strong style="font-size: 0.9rem;">{{ appt.student.name }}</strong>
+                        <div style="font-size: 0.8rem; color: #718096; margin-bottom: 6px;">{{
+                            appt.appointment_date.strftime('%d %b %Y, %I:%M %p') }}</div>
+                        <a href="{{ url_for('professional.student_profile', user_id=appt.student_id) }}"
+                            style="font-size: 0.8rem; color: var(--accent-color); font-weight: 600; text-decoration: none;">View
+                            Profile →</a>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p style="color: #a0aec0; font-size: 0.9rem; margin: 0;">No upcoming approved sessions.</p>
+                {% endif %}
+            </div>
+            <div style="margin-top: 16px;">
+                <a href="{{ url_for('appointments.professional_view') }}" class="btn btn-outline"
+                    style="width: 100%; text-align: center; padding: 8px 16px; font-size: 0.85rem;">Full Schedule</a>
+            </div>
+        </div>
+
+        <!-- Recent Referrals (Moved to Right Column) -->
+        <div class="card" style="padding: 20px;">
+            <h3 style="font-size: 1.1rem; margin-bottom: 12px;">Recent Referrals</h3>
+            {% if referrals %}
+            <div style="overflow-x: auto;">
+                <table id="referralsTable" style="margin: 0; font-size: 0.85rem;">
+                    <thead>
+                        <tr>
+                            <th style="padding: 8px 10px; font-size: 0.75rem;">Student</th>
+                            <th style="padding: 8px 10px; font-size: 0.75rem;">Type</th>
+                            <th style="padding: 8px 10px; font-size: 0.75rem;">Date</th>
+                            <th style="padding: 8px 10px; font-size: 0.75rem;">Status</th>
+                            <th style="padding: 8px 10px; font-size: 0.75rem;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ref in referrals %}
+                        <tr class="referral-row">
+                            <td style="padding: 8px 10px;">{{ ref.student.name }}</td>
+                            <td style="padding: 8px 10px;">{{ ref.referral_type }}</td>
+                            <td style="padding: 8px 10px;">{{ ref.created_at.strftime('%d %b') }}</td>
+                            <td style="padding: 8px 10px;"><span class="badge badge-low"
+                                    style="font-size: 0.75rem; padding: 4px 8px;">{{ ref.status }}</span></td>
+                            <td style="padding: 8px 10px;">
+                                <a href="{{ url_for('professional.download_referral', referral_id=ref.id) }}"
+                                    class="btn btn-sm btn-outline"
+                                    style="padding: 6px 12px; font-size: 0.8rem;">Download</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <!-- Pagination Controls -->
+            <div id="referralsPagination"
+                style="display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 16px;">
+            </div>
+            {% else %}
+            <p style="color: #a0aec0; font-size: 0.9rem; margin: 0;">No recent referrals.</p>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+
+<style>
+    /* Pagination Button Styles */
+    .page-btn {
+        padding: 6px 12px;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        background: white;
+        color: #4a5568;
+        font-size: 0.8rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .page-btn:hover {
+        background: #f7fafc;
+        border-color: var(--accent-color);
+        color: var(--accent-color);
+    }
+
+    .page-btn.active {
+        background: var(--primary-gradient);
+        border-color: transparent;
+        color: #1a202c;
+        font-weight: 700;
+    }
+
+    .page-btn:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+    }
+
+    .page-info {
+        font-size: 0.8rem;
+        color: #718096;
+        font-weight: 500;
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Generic Pagination Function
+        function setupPagination(tableId, rowsClass, paginationId, perPage) {
+            const table = document.getElementById(tableId);
+            const container = document.getElementById(paginationId);
+            if (!table || !container) return;
+
+            const rows = table.querySelectorAll(rowsClass);
+            if (rows.length === 0) return;
+
+            const totalPages = Math.ceil(rows.length / perPage);
+            let currentPage = 1;
+
+            function renderPage(page) {
+                currentPage = page;
+                rows.forEach((row, idx) => {
+                    const start = (page - 1) * perPage;
+                    const end = start + perPage;
+                    row.style.display = (idx >= start && idx < end) ? '' : 'none';
+                });
+
+                // Build pagination controls
+                if (totalPages <= 1) {
+                    container.innerHTML = '';
+                    return;
+                }
+
+                let html = '';
+                html += `<button class="page-btn" onclick="window.paginate('${tableId}', ${page - 1})" ${page === 1 ? 'disabled' : ''}>&laquo; Prev</button>`;
+
+                // Smart pagination numbers
+                let startPage = Math.max(1, page - 1);
+                let endPage = Math.min(totalPages, page + 1);
+
+                if (startPage > 1) html += `<span class="page-info">...</span>`;
+
+                for (let i = startPage; i <= endPage; i++) {
+                    html += `<button class="page-btn ${i === page ? 'active' : ''}" onclick="window.paginate('${tableId}', ${i})">${i}</button>`;
+                }
+
+                if (endPage < totalPages) html += `<span class="page-info">...</span>`;
+
+                html += `<button class="page-btn" onclick="window.paginate('${tableId}', ${page + 1})" ${page === totalPages ? 'disabled' : ''}>Next &raquo;</button>`;
+                container.innerHTML = html;
+            }
+
+            // Store instance
+            if (!window.paginationInstances) window.paginationInstances = {};
+            window.paginationInstances[tableId] = {
+                render: renderPage,
+                totalPages: totalPages
+            };
+
+            renderPage(1);
+        }
+
+        // Global pagination handler
+        window.paginate = function (tableId, page) {
+            const instance = window.paginationInstances[tableId];
+            if (instance && page >= 1 && page <= instance.totalPages) {
+                instance.render(page);
+            }
+        };
+
+        // Initialize Pagination
+        setupPagination('alertsTable', '.alert-row', 'alertsPagination', 6);
+        setupPagination('referralsTable', '.referral-row', 'referralsPagination', 4);
+    });
+</script>
+{% endblock %}

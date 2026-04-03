@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}My Appointments - MindaConnect{% endblock %}
+
+{% block content %}
+<div class="content">
+    <h1>My Appointments</h1>
+
+    {% if appointments %}
+    <table>
+        <thead>
+            <tr>
+                {% if current_user.role == 'student' %}
+                <th>Professional</th>
+                {% else %}
+                <th>Student</th>
+                {% endif %}
+                <th>Date & Time</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for appointment in appointments %}
+            <tr>
+                {% if current_user.role == 'student' %}
+                <td>
+                    {% if appointment.professional %}
+                    Dr. {{ appointment.professional.name }}
+                    {% else %}
+                    <span style="color: #6c757d; font-style: italic;">Waiting for Counselor...</span>
+                    {% endif %}
+                </td>
+                {% else %}
+                <td>{{ appointment.student.name }}</td>
+                {% endif %}
+                <td>{{ appointment.appointment_date.strftime('%Y-%m-%d %H:%M') }}</td>
+                <td>
+                    <span style="
+                                padding: 5px 10px;
+                                border-radius: 4px;
+                                {% if appointment.status == 'approved' %}background-color: #d4edda; color: #155724;
+                                {% elif appointment.status == 'declined' or appointment.status == 'cancelled' %}background-color: #f8d7da; color: #721c24;
+                                {% elif appointment.status == 'pending' and not appointment.professional %}background-color: #e2e3e5; color: #383d41;
+                                {% elif appointment.status == 'pending' %}background-color: #fff3cd; color: #856404;
+                                {% else %}background-color: #d1ecf1; color: #0c5460;{% endif %}
+                            "
+                        class="{% if appointment.status == 'pending' and not appointment.professional %}status-highlight{% endif %}">
+                        {% if appointment.status == 'pending' and not appointment.professional %}
+                        Pending
+                        {% else %}
+                        {{ appointment.status.title() }}
+                        {% endif %}
+                    </span>
+                </td>
+                <td>
+                    <a href="{{ url_for('appointments.details', appointment_id=appointment.id) }}"
+                        class="btn btn-outline">View Details</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="card text-center" style="padding: 40px;">
+        <p style="font-size: 18px;">No appointments found.</p>
+    </div>
+    {% endif %}
+
+    <div class="mt-4">
+        <a href="{{ url_for('appointments.book') }}" class="btn">Book New Appointment</a>
+    </div>
+</div>
+
+<style>
+    @keyframes pulse-yellow {
+        0% {
+            box-shadow: 0 0 0 0 rgba(255, 193, 7, 0.4);
+        }
+
+        70% {
+            box-shadow: 0 0 0 10px rgba(255, 193, 7, 0);
+        }
+
+        100% {
+            box-shadow: 0 0 0 0 rgba(255, 193, 7, 0);
+        }
+    }
+
+    .status-highlight {
+        animation: pulse-yellow 2s infinite;
+        font-weight: bold;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,312 @@
+{% extends "base.html" %}
+
+{% block title %}Appointment Details - MindaConnect{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <h1>Appointment Details</h1>
+    <a href="{{ url_for('appointments.my_appointments') if not current_user.is_professional() else url_for('appointments.professional_view') }}"
+        class="btn btn-outline">Back to List</a>
+</div>
+
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px;">
+    <!-- Left Column: Details & Actions -->
+    <div>
+        <!-- Details Card -->
+        <div class="card">
+            <div style="display: flex; justify-content: space-between;">
+                <h3>
+                    {% if current_user.is_professional() %}
+                    Student: {{ appointment.student.name }}
+                    {% else %}
+                    {% if appointment.professional %}
+                    Counselor: Dr. {{ appointment.professional.name }}
+                    {% else %}
+                    Counselor: Not yet appointed
+                    {% endif %}
+                    {% endif %}
+                </h3>
+                <span
+                    class="badge badge-{{ 'success' if appointment.status == 'approved' else 'warning' if appointment.status == 'pending' else 'danger' if appointment.status == 'cancelled' else 'secondary' }}">
+                    {{ appointment.status|title }}
+                </span>
+            </div>
+
+            <p><strong>Date:</strong> {{ appointment.appointment_date.strftime('%d %B %Y') }}</p>
+            <p><strong>Time:</strong> {{ appointment.appointment_date.strftime('%I:%M %p') }}</p>
+            <p><strong>Type:</strong> {{ appointment.appointment_type|title }}</p>
+            {% if appointment.professional %}
+            <p><strong>Contact Method:</strong> {{ appointment.preferred_contact_method|title }}</p>
+            {% endif %}
+
+            {% if appointment.meet_link and appointment.appointment_type == 'online' %}
+            <div style="margin-top: 15px; padding: 10px; background: #e3f2fd; border-radius: 5px;">
+                <strong>Meeting Link:</strong> <a href="{{ appointment.meet_link }}" target="_blank">{{
+                    appointment.meet_link }}</a>
+            </div>
+            {% endif %}
+
+            {% if appointment.notes %}
+            <div style="margin-top: 15px;">
+                <strong>Notes & Messages:</strong>
+                <p style="background: #f9f9f9; padding: 10px; border-radius: 5px; white-space: pre-wrap;">{{
+                    appointment.notes }}</p>
+            </div>
+            {% endif %}
+
+            {% if appointment.session_summary %}
+            <div style="margin-top: 15px;">
+                <strong>Session Summary:</strong>
+                <p style="background: #fff3e0; padding: 10px; border-radius: 5px;">{{ appointment.session_summary }}
+                </p>
+            </div>
+            {% endif %}
+
+            <!-- Actions Section (Merged) -->
+            <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #eee;">
+                <h3>Actions</h3>
+
+                {% if current_user.is_professional() %}
+                <!-- Professional Actions -->
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    {% if appointment.status == 'pending' %}
+                    <a href="{{ url_for('appointments.update_status', appointment_id=appointment.id, status='approved') }}"
+                        class="btn btn-success">Approve</a>
+
+                    {% endif %}
+
+                    {% if appointment.status == 'approved' %}
+                    <a href="{{ url_for('appointments.update_status', appointment_id=appointment.id, status='completed') }}"
+                        class="btn btn-primary">Mark as Completed</a>
+                    {% endif %}
+
+                    {% if appointment.status == 'completed' %}
+                    <div
+                        style="margin-top: 10px; padding: 15px; background: #f0fff4; border: 1px solid #c6f6d5; border-radius: 8px; color: #2f855a; text-align: center;">
+                        <i class="fas fa-check-circle"
+                            style="font-size: 1.2rem; margin-bottom: 5px; display: block;"></i>
+                        <strong>Session Completed</strong>
+                    </div>
+                    {% else %}
+                    <button onclick="document.getElementById('update-form').style.display='block'"
+                        class="btn btn-primary" style="background: #6c757d; color: white; border: none;">Reschedule /
+                        Update</button>
+                    {% endif %}
+                </div>
+
+                <!-- Update Details Modal -->
+                {% if appointment.status != 'completed' %}
+                <div id="update-form"
+                    style="display: none; margin-top: 20px; padding: 15px; border: 1px solid #ddd; border-radius: 5px;">
+                    <h4>Update Appointment</h4>
+                    <form action="{{ url_for('appointments.update_details', appointment_id=appointment.id) }}"
+                        method="POST">
+                        <div class="form-group">
+                            <label>Reschedule Date:</label>
+                            <input type="date" name="appointment_date"
+                                value="{{ appointment.appointment_date.strftime('%Y-%m-%d') }}">
+                        </div>
+                        <div class="form-group">
+                            <label>Reschedule Time:</label>
+                            <input type="time" name="appointment_time"
+                                value="{{ appointment.appointment_date.strftime('%H:%M') }}">
+                        </div>
+                        <div class="form-group">
+                            <label>Meeting Link (for Online):</label>
+                            <input type="text" name="meet_link" value="{{ appointment.meet_link or '' }}"
+                                placeholder="https://meet.google.com/...">
+                        </div>
+                        <div class="form-group">
+                            <label>Post-Session Summary:</label>
+                            <textarea name="session_summary" rows="3">{{ appointment.session_summary or '' }}</textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                        <button type="button" onclick="document.getElementById('update-form').style.display='none'"
+                            class="btn btn-outline">Cancel</button>
+                    </form>
+                </div>
+                {% else %}
+                <div style="margin-top: 20px; text-align: center;">
+                    <a href="{{ url_for('appointments.create_for_student', student_id=appointment.student_id) }}"
+                        class="btn btn-primary"
+                        style="display: inline-flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-calendar-plus" style="margin-right: 8px;"></i> Book Follow-up Session
+                    </a>
+                </div>
+                {% endif %}
+
+                {% if appointment.status != 'completed' and appointment.appointment_type == 'online' and
+                appointment.meet_link %}
+                <a href="{{ appointment.meet_link }}" target="_blank" class="btn btn-success"
+                    style="width: 100%; text-align: center; margin-top: 10px;">Join Meeting</a>
+                {% endif %}
+
+                {% else %}
+                <!-- Student Actions -->
+                {% if appointment.status == 'pending' %}
+                <button onclick="document.getElementById('edit-form').style.display='block'"
+                    class="btn btn-primary">Reschedule / Edit Request</button>
+                <a href="{{ url_for('appointments.cancel', appointment_id=appointment.id) }}" class="btn btn-danger"
+                    onclick="return confirm('Are you sure you want to cancel this appointment request?');">Cancel
+                    Request</a>
+
+                <!-- Edit Form -->
+                <div id="edit-form"
+                    style="display: none; margin-top: 20px; padding: 15px; border: 1px solid #ddd; border-radius: 5px;">
+                    <h4>Edit Request</h4>
+                    <form action="{{ url_for('appointments.edit', appointment_id=appointment.id) }}" method="POST">
+                        <div class="form-group">
+                            <label>Type:</label>
+                            <select name="appointment_type">
+                                <option value="online" {% if appointment.appointment_type=='online' %}selected{% endif
+                                    %}>Online</option>
+                                <option value="in_person" {% if appointment.appointment_type=='in_person' %}selected{%
+                                    endif %}>In Person</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Reschedule Date:</label>
+                            <input type="date" name="new_date"
+                                value="{{ appointment.appointment_date.strftime('%Y-%m-%d') }}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Reschedule Time:</label>
+                            <input type="time" name="new_time"
+                                value="{{ appointment.appointment_date.strftime('%H:%M') }}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Notes:</label>
+                            <textarea name="notes" rows="3">{{ appointment.notes }}</textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                        <button type="button" onclick="document.getElementById('edit-form').style.display='none'"
+                            class="btn btn-outline">Cancel</button>
+                    </form>
+                </div>
+                {% elif appointment.status == 'approved' %}
+                <p>This appointment is confirmed. Please contact your counselor if you need to reschedule.</p>
+                {% if appointment.appointment_type == 'online' and appointment.meet_link %}
+                <a href="{{ appointment.meet_link }}" target="_blank" class="btn btn-success"
+                    style="width: 100%; text-align: center;">Join Meeting</a>
+                {% endif %}
+
+                {% elif appointment.status == 'completed' %}
+                <div
+                    style="background: #f0fff4; padding: 15px; border-radius: 8px; border: 1px solid #c6f6d5; margin-bottom: 15px;">
+                    <p style="margin: 0; color: #276749; font-weight: 500;">✅ This appointment has been completed.</p>
+                    <p style="margin: 5px 0 0; font-size: 0.9rem; color: #2f855a;">You can view the session summary
+                        above if available.</p>
+                </div>
+                <a href="{{ url_for('appointments.book') }}" class="btn btn-primary"
+                    style="width: 100%; text-align: center;">Book Follow-up Appointment</a>
+
+                {% elif appointment.status == 'cancelled' or appointment.status == 'declined' %}
+                <div
+                    style="background: #fff5f5; padding: 15px; border-radius: 8px; border: 1px solid #fed7d7; margin-bottom: 15px;">
+                    <p style="margin: 0; color: #c53030; font-weight: 500;">🚫 This appointment was {{
+                        appointment.status }}.</p>
+                    <p style="margin: 5px 0 0; font-size: 0.9rem; color: #e53e3e;">Please book a new slot if you still
+                        wish to meet.</p>
+                </div>
+                <a href="{{ url_for('appointments.book') }}" class="btn btn-primary"
+                    style="width: 100%; text-align: center;">Book New Appointment</a>
+                {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Risk Summary (Professional Only) -->
+    {% if current_user.is_professional() %}
+    <div>
+        <div class="card">
+            <h3>Risk Summary</h3>
+            {% if risk_flags %}
+            {% for risk in risk_flags %}
+            <div class="risk-detail-item"
+                style="padding: 10px; border-left: 4px solid red; background: #fff5f5; margin-bottom: 10px;">
+                <strong>{{ risk.risk_type }}</strong>
+                <p style="margin: 5px 0; font-size: 0.9rem;">{{ risk.message_content }}</p>
+                <small>{{ risk.timestamp.strftime('%d %b %Y') }}</small>
+            </div>
+            {% endfor %}
+            <!-- Risk Pagination Controls -->
+            <div id="riskDetailPagination"
+                style="display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 16px;"></div>
+            {% else %}
+            <p>No active risk flags.</p>
+            {% endif %}
+            <div style="margin-top: 10px;">
+                <a href="{{ url_for('professional.student_profile', user_id=appointment.student_id) }}"
+                    class="btn btn-primary-gradient"
+                    style="width: 100%; text-align: center; justify-content: center;">View Student Profile</a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    .page-btn {
+        padding: 6px 12px;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        background: white;
+        color: #4a5568;
+        font-size: 0.8rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .page-btn:hover {
+        background: #f7fafc;
+        border-color: var(--accent-color);
+        color: var(--accent-color);
+    }
+
+    .page-btn.active {
+        background: var(--primary-gradient);
+        border-color: transparent;
+        color: #1a202c;
+        font-weight: 700;
+    }
+
+    .page-btn:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const items = document.querySelectorAll('.risk-detail-item');
+        const perPage = 5;
+        const totalPages = Math.ceil(items.length / perPage);
+
+        function renderPage(page) {
+            items.forEach((item, idx) => {
+                const start = (page - 1) * perPage;
+                const end = start + perPage;
+                item.style.display = (idx >= start && idx < end) ? '' : 'none';
+            });
+            const container = document.getElementById('riskDetailPagination');
+            if (!container || totalPages <= 1) return;
+            let html = '';
+            html += `<button class="page-btn" onclick="goToRiskDetailPage(${page - 1})" ${page === 1 ? 'disabled' : ''}>&laquo; Prev</button>`;
+            for (let i = 1; i <= totalPages; i++) {
+                html += `<button class="page-btn ${i === page ? 'active' : ''}" onclick="goToRiskDetailPage(${i})">${i}</button>`;
+            }
+            html += `<button class="page-btn" onclick="goToRiskDetailPage(${page + 1})" ${page === totalPages ? 'disabled' : ''}>Next &raquo;</button>`;
+            container.innerHTML = html;
+        }
+
+        window.goToRiskDetailPage = function (page) {
+            if (page < 1 || page > totalPages) return;
+            renderPage(page);
+        };
+
+        if (items.length > 0) renderPage(1);
+    });
+</script>
+{% endblock %}

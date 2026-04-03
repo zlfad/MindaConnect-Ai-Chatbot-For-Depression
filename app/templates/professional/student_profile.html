@@ -1,0 +1,1191 @@
+{% extends "base.html" %}
+
+{% block title %}Student Profile - {{ student.name }}{% endblock %}
+
+{% block content %}
+<style>
+    /* Page Specific Styles */
+    .profile-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 20px;
+        align-items: start;
+    }
+
+    @media (max-width: 768px) {
+        .profile-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* Profile Header */
+    .profile-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+
+    .profile-avatar {
+        width: 60px;
+        height: 60px;
+        background: var(--primary-gradient);
+        color: #2d3748;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        font-weight: 700;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    }
+
+    .profile-info h2 {
+        margin-bottom: 4px;
+        font-size: 1.35rem;
+        color: var(--heading-color);
+    }
+
+    .profile-info p {
+        color: #718096;
+        margin-bottom: 4px;
+    }
+
+    .profile-meta {
+        font-size: 0.8rem;
+        color: #a0aec0;
+    }
+
+    /* Risk Section (Enhanced Compact Theme) */
+    .risk-section {
+        border-top: none;
+    }
+
+    .risk-section h3 {
+        color: #991b1b;
+        margin-bottom: 20px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+    }
+
+    .risk-item {
+        background: linear-gradient(145deg, #ffffff 0%, #fff1f2 100%);
+        border: 1px solid #fecaca;
+        border-left: 5px solid #dc2626 !important;
+        border-radius: 10px;
+        padding: 12px 16px;
+        /* Reduced padding for compactness */
+        box-shadow: 0 2px 4px rgba(220, 38, 38, 0.05);
+        transition: all 0.2s ease;
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        /* Flex layout for side-by-side elements if needed, or column */
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    /* Watermark Icon Effect */
+    .risk-item::after {
+        content: '\f071';
+        /* FontAwesome warning icon */
+        font-family: 'Font Awesome 5 Free';
+        font-weight: 900;
+        position: absolute;
+        right: -10px;
+        bottom: -15px;
+        font-size: 80px;
+        color: rgba(254, 202, 202, 0.15);
+        /* Very faint red */
+        pointer-events: none;
+        transform: rotate(-15deg);
+        z-index: 0;
+    }
+
+    .risk-item:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 15px -3px rgba(220, 38, 38, 0.15);
+        border-color: #fca5a5;
+        background: linear-gradient(145deg, #fff 0%, #fee2e2 100%);
+    }
+
+    .risk-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0;
+        /* Tighten up */
+        position: relative;
+        z-index: 1;
+        /* Above watermark */
+    }
+
+    .risk-info {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .risk-title {
+        font-size: 1rem;
+        /* Slightly smaller */
+        color: #991b1b;
+        font-weight: 700;
+    }
+
+    .risk-date {
+        font-size: 0.75rem;
+        color: #7f1d1d;
+        opacity: 0.7;
+    }
+
+    .btn-risk {
+        padding: 4px 10px;
+        /* Smaller button */
+        font-size: 0.75rem;
+        background: rgba(255, 255, 255, 0.6);
+        color: #991b1b;
+        border: 1px solid rgba(153, 27, 27, 0.2);
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        text-decoration: none;
+        backdrop-filter: blur(2px);
+        position: relative;
+        z-index: 1;
+    }
+
+    .btn-risk:hover {
+        background: #fff;
+        border-color: #991b1b;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .risk-footer {
+        position: relative;
+        z-index: 1;
+        margin-top: 4px;
+    }
+
+    /* Chat History (Vibrant Visual Style) */
+    .chat-container {
+        background-color: #f8fafc;
+        background-image:
+            radial-gradient(at 0% 0%, hsla(253, 16%, 7%, 0) 0, hsla(253, 16%, 7%, 0) 50%),
+            radial-gradient(at 50% 0%, hsla(225, 39%, 30%, 0) 0, hsla(225, 39%, 30%, 0) 50%),
+            radial-gradient(at 100% 0%, hsla(339, 49%, 30%, 0) 0, hsla(339, 49%, 30%, 0) 50%);
+        /* Subtle pattern overlay */
+        background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23cbd5e1' fill-opacity='0.4'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+
+        padding: 24px;
+        border-radius: 16px;
+        max-height: 500px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        border: 1px solid #e2e8f0;
+        box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.02);
+    }
+
+    .chat-message {
+        display: flex;
+        flex-direction: column;
+        max-width: 75%;
+        padding: 12px 16px;
+        border-radius: 18px;
+        /* Rounder bubbles */
+        position: relative;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        font-size: 0.95rem;
+        line-height: 1.5;
+        animation: scaleIn 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @keyframes scaleIn {
+        from {
+            opacity: 0;
+            transform: scale(0.9);
+        }
+
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    .chat-message.bot {
+        align-self: flex-start;
+        background: #87CEEB;
+        border-bottom-left-radius: 4px;
+        /* Message styling */
+        color: #000000;
+        border: 1px solid #f1f5f9;
+    }
+
+    .chat-message.user {
+        align-self: flex-end;
+        /* Vibrant Gradient */
+        background: var(--primary-gradient);
+        color: black;
+        border-bottom-right-radius: 4px;
+        box-shadow: 0 4px 10px rgba(37, 99, 235, 0.2);
+    }
+
+    .chat-sender {
+        font-weight: 700;
+        margin-bottom: 2px;
+        font-size: 0.8rem;
+        display: block;
+        opacity: 0.8;
+    }
+
+    .chat-message.bot .chat-sender {
+        color: #000000;
+    }
+
+    .chat-message.user .chat-sender {
+        color: #000000;
+        text-align: right;
+    }
+
+    .chat-meta {
+        font-size: 0.7rem;
+        margin-top: 6px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        opacity: 0.8;
+    }
+
+    .chat-message.bot .chat-meta {
+        color: #000000;
+    }
+
+    .chat-message.user .chat-meta {
+        color: #000000;
+        justify-content: flex-end;
+    }
+
+    /* Timeline / Lists */
+    .timeline-item {
+        padding: 12px;
+        border-radius: 10px;
+        margin-bottom: 10px;
+        border: 1px solid transparent;
+        transition: all 0.2s;
+    }
+
+    .timeline-item:hover {
+        background: #f7fafc;
+        border-color: #e2e8f0;
+    }
+
+    .note-confidential {
+        background: #f8fafc;
+        border-left: 3px solid #cbd5e0;
+    }
+
+    .note-public {
+        background: #fffaf0;
+        border-left: 3px solid #ed8936;
+    }
+
+    .timeline-header {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 4px;
+        color: #718096;
+        font-size: 0.8rem;
+    }
+
+    /* Tables */
+    .table-container {
+        overflow-x: auto;
+    }
+
+    .styled-table {
+        width: 100%;
+        font-size: 0.85rem;
+        border-collapse: collapse;
+    }
+
+    .styled-table th {
+        text-align: left;
+        padding: 10px;
+        border-bottom: 2px solid #e2e8f0;
+        color: #4a5568;
+        font-weight: 600;
+    }
+
+    .styled-table td {
+        padding: 10px;
+        border-bottom: 1px solid #e2e8f0;
+        color: #2d3748;
+    }
+
+    .styled-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    /* Modal */
+    .modal-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+        justify-content: center;
+        align-items: center;
+        backdrop-filter: blur(2px);
+    }
+
+    .modal-content {
+        background: white;
+        width: 90%;
+        max-width: 450px;
+        border-radius: 12px;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        overflow: hidden;
+        animation: modalSlideIn 0.3s ease-out;
+    }
+
+    @keyframes modalSlideIn {
+        from {
+            transform: translateY(20px);
+            opacity: 0;
+        }
+
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+
+    /* Utilities */
+    .flex-col-gap-20 {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .flex-col-gap-16 {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .flex-col-gap-10 {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .flex-gap-16-align-center {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+    }
+
+    .flex-justify-between-align-center {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .flex-justify-end-gap-12 {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+    }
+
+    .flex-align-center-gap-8 {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .flex-align-center {
+        display: flex;
+        align-items: center;
+    }
+
+    .w-full {
+        width: 100%;
+    }
+
+    .w-auto {
+        width: auto;
+    }
+
+    .h-full {
+        height: 100%;
+    }
+
+    .text-center {
+        text-align: center;
+    }
+
+    .text-sm {
+        font-size: 0.8rem;
+    }
+
+    .text-xs {
+        font-size: 0.7rem;
+    }
+
+    .text-base {
+        font-size: 0.9rem;
+    }
+
+    .text-lg {
+        font-size: 1rem;
+    }
+
+    .text-xl {
+        font-size: 1.15rem;
+    }
+
+    .text-2xl {
+        font-size: 1.35rem;
+    }
+
+    .text-4xl {
+        font-size: 2rem;
+    }
+
+    .font-medium {
+        font-weight: 500;
+    }
+
+    .font-normal {
+        font-weight: 400;
+    }
+
+    .text-gray-500 {
+        color: #a0aec0;
+    }
+
+    .text-gray-600 {
+        color: #718096;
+    }
+
+    .text-gray-700 {
+        color: #4a5568;
+    }
+
+    .text-gray-800 {
+        color: #2d3748;
+    }
+
+    .text-red-800 {
+        color: #991b1b;
+    }
+
+    .text-info {
+        color: var(--info-color);
+    }
+
+    .text-heading {
+        color: var(--heading-color);
+    }
+
+    .text-success {
+        color: var(--success-color);
+    }
+
+    .text-accent {
+        color: var(--accent-color);
+    }
+
+    .bg-gray-50 {
+        background-color: #f9fafb;
+    }
+
+    .bg-gray-100 {
+        background-color: #edf2f7;
+    }
+
+    .bg-white {
+        background-color: white;
+    }
+
+    .bg-none {
+        background: none;
+    }
+
+    .m-0 {
+        margin: 0;
+    }
+
+    .mt-16 {
+        margin-top: 16px;
+    }
+
+    .mr-6 {
+        margin-right: 6px;
+    }
+
+    .mr-8 {
+        margin-right: 8px;
+    }
+
+    .mb-6 {
+        margin-bottom: 6px;
+    }
+
+    .mb-8 {
+        margin-bottom: 8px;
+    }
+
+    .mb-10 {
+        margin-bottom: 10px;
+    }
+
+    .mb-12 {
+        margin-bottom: 12px;
+    }
+
+    .mb-16 {
+        margin-bottom: 12px;
+    }
+
+    .mb-20 {
+        margin-bottom: 20px;
+    }
+
+    .ml-6 {
+        margin-left: 6px;
+    }
+
+    .p-6-12 {
+        padding: 6px 12px;
+    }
+
+    .p-8-20 {
+        padding: 8px 16px;
+    }
+
+    .p-12 {
+        padding: 10px;
+    }
+
+    .p-20 {
+        padding: 20px;
+    }
+
+    .p-24 {
+        padding: 20px;
+    }
+
+    .p-32 {
+        padding: 24px;
+    }
+
+    .p-48 {
+        padding: 32px;
+    }
+
+    .p-10 {
+        padding: 8px;
+    }
+
+    .p-20-24 {
+        padding: 16px 20px;
+    }
+
+    .px-2-6 {
+        padding: 2px 6px;
+    }
+
+    .pr-4 {
+        padding-right: 4px;
+    }
+
+    .pb-16 {
+        padding-bottom: 12px;
+    }
+
+    .rounded-4 {
+        border-radius: 4px;
+    }
+
+    .rounded-8 {
+        border-radius: 8px;
+    }
+
+    .rounded-12 {
+        border-radius: 10px;
+    }
+
+    .border-1-e2e8f0 {
+        border: 1px solid #e2e8f0;
+    }
+
+    .border-1-cbd5e0 {
+        border: 1px solid #cbd5e0;
+    }
+
+    .border-bottom-1-e2e8f0 {
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .border-top-1-e2e8f0 {
+        border-top: 1px solid #e2e8f0;
+    }
+
+    .border-dashed-gray-300 {
+        border: 1px dashed #cbd5e0;
+    }
+
+    .border-none {
+        border: none;
+    }
+
+    .cursor-pointer {
+        cursor: pointer;
+    }
+
+    .block {
+        display: block;
+    }
+
+    .font-inherit {
+        font-family: inherit;
+    }
+
+    .leading-1-5 {
+        line-height: 1.5;
+    }
+
+    .text-decoration-none {
+        text-decoration: none;
+    }
+
+    .transition-color-2s {
+        transition: color 0.2s;
+    }
+
+    .max-h-400 {
+        max-height: 400px;
+    }
+
+    .overflow-y-auto {
+        overflow-y: auto;
+    }
+
+    .justify-center {
+        justify-content: center;
+    }
+</style>
+
+<div class="container">
+    <div class="profile-grid">
+        <!-- Main Column -->
+        <div class="flex-col-gap-20">
+
+            <!-- Profile Header -->
+            <div class="card"
+                style="background: white; border: 1px solid rgba(226, 232, 240, 0.8); padding: 24px; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); position: relative; overflow: hidden; border-radius: 12px;">
+                <!-- Decorative top border/accent -->
+                <div
+                    style="position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--primary-gradient);">
+                </div>
+
+                <div class="profile-header">
+                    <div class="flex-gap-16-align-center">
+                        <div class="profile-avatar"
+                            style="padding: 4px; overflow: hidden; background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%); box-shadow: 0 4px 10px rgba(0,0,0,0.1); border: 3px solid white; width: 84px; height: 84px; flex-shrink: 0;">
+                            <img src="{{ url_for('static', filename='mrrobot.png') }}" alt="Avatar"
+                                style="width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));">
+                        </div>
+                        <div class="profile-info" style="display: flex; flex-direction: column; gap: 4px;">
+                            <h2
+                                style="font-size: 1.75rem; margin-bottom: 4px; color: #1a202c; font-weight: 800; letter-spacing: -0.02em;">
+                                {{ student.name }}</h2>
+                            <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
+                                <p
+                                    style="display: flex; align-items: center; gap: 6px; color: #4a5568; margin: 0; font-size: 0.95rem;">
+                                    <i class="fas fa-envelope" style="color: #a0aec0;"></i> {{ student.email }}
+                                </p>
+                                <span class="profile-meta"
+                                    style="display: flex; align-items: center; gap: 6px; font-size: 0.9rem; color: #718096;">
+                                    <i class="fas fa-calendar-alt" style="color: #a0aec0;"></i> Joined {{
+                                    student.created_at.strftime('%b %Y') }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 12px; margin-left: auto;">
+                        {% if show_logs %}
+                        <span class="badge badge-high"
+                            style="padding: 8px 16px; font-size: 0.85rem; background-color: #fee2e2; color: #991b1b; border: 1px solid #fecaca;">
+                            ⚠️ High Risk Access Enabled
+                        </span>
+                        <!-- Resolve All Button -->
+                        <button onclick="openResolveModal()" class="btn"
+                            style="padding: 8px 20px; font-size: 0.9rem; background: #10B981; color: white; border: none; box-shadow: 0 2px 4px rgba(16, 185, 129, 0.2); display: flex; align-items: center; gap: 8px; border-radius: 6px; font-weight: 600; cursor: pointer; transition: background 0.2s;">
+                            <i class="fas fa-check-circle"></i> Resolve
+                        </button>
+                        {% else %}
+                        <span class="badge badge-low"
+                            style="padding: 8px 16px; font-size: 0.85rem; background-color: #f0fdf4; color: #166534; border: 1px solid #bbf7d0;">
+                            🔒 Privacy Protected
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Risk Flags & Alerts -->
+            <div class="card risk-section">
+                <h3>Risk Flags & Alerts</h3>
+                {% if risk_history %}
+                <div class="flex-col-gap-16">
+                    {% for risk in risk_history %}
+                    <div class="risk-item">
+                        <div class="risk-header">
+                            <div class="risk-info">
+                                <span class="risk-title">{{ risk.risk_type | replace('_', ' ') | title }}</span>
+                                <span class="risk-date">{{ risk.timestamp.strftime('%d %b %Y, %H:%M') }}</span>
+                            </div>
+
+                            {% if risk.status == 'resolved' %}
+                            <span class="badge"
+                                style="background: #ecfdf5; color: #047857; padding: 2px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: 700; border: 1px solid #a7f3d0;">Resolved</span>
+                            {% else %}
+                            <span class="badge"
+                                style="background: #fff1f2; color: #be123c; padding: 2px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: 700; border: 1px solid #fecdd3; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">Active</span>
+                            {% endif %}
+                        </div>
+
+                        {% if risk.id in risk_assessment_map %}
+                        <div class="risk-footer">
+                            <a href="{{ url_for('professional.view_assessment', result_id=risk_assessment_map[risk.id]) }}"
+                                class="btn-risk">
+                                <i class="fas fa-file-alt"></i> View Assessment
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                <!-- Risk Pagination Controls -->
+                <div id="riskPagination"
+                    style="display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 16px;">
+                </div>
+                {% else %}
+                <div class="text-center p-32 text-gray-600">
+                    <i class="fas fa-check-circle text-2xl text-success mb-12"></i>
+                    <p>No risk flags detected for this student.</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Chat History -->
+            <div class="card">
+                <div class="flex-justify-between-align-center mb-12">
+                    <h3>⚠️ High-Risk Conversations</h3>
+                    {% if show_logs %}
+                    <span class="text-sm text-gray-600">Flagged messages containing risk indicators</span>
+                    {% endif %}
+                </div>
+
+                {% if show_logs %}
+                {% if chat_logs %}
+                <div class="chat-container">
+                    {% for log in chat_logs %}
+                    <div class="chat-message {% if log.sender == 'bot' %}bot{% else %}user{% endif %}">
+                        <span class="chat-sender">
+                            {{ log.sender|title }}
+                        </span>
+
+                        <div style="word-break: break-word;">
+                            {{ log.message }}
+                        </div>
+
+                        <div class="chat-meta">
+                            {{ log.timestamp.strftime('%d %b, %H:%M') }}
+
+                            {% if log.intent %}
+                            <span
+                                style="background: rgba(255,255,255,0.9); padding: 2px 8px; border-radius: 999px; color: #dc2626; font-weight: 700; font-size: 0.7rem; box-shadow: 0 1px 2px rgba(0,0,0,0.1); display: inline-flex; align-items: center; gap: 4px;">
+                                <i class="fas fa-flag"></i> {{ log.intent | replace('_', ' ') | title }}
+                            </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center p-32 text-gray-600">
+                    <i class="fas fa-check-circle text-2xl text-success mb-12"></i>
+                    <p>No high-risk conversations flagged for this student.</p>
+                </div>
+                {% endif %}
+                {% else %}
+                <div class="text-center p-48 bg-gray-50 rounded-12 border-dashed-gray-300">
+                    <div class="text-4xl mb-12">🔒</div>
+                    <h4 class="mb-8 text-gray-800">Chat Logs are Private</h4>
+                    <p class="text-gray-600 mb-8">This student is currently low risk. To protect their privacy, chat
+                        logs are not accessible.</p>
+                    <p class="text-gray-500 text-sm">Only summaries and high-risk alerts are visible to counselors.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Sidebar Column -->
+        <div class="flex-col-gap-20">
+
+            <!-- Actions -->
+            <div class="card">
+                <h3>Actions</h3>
+                <div class="flex-col-gap-10">
+                    {% if not active_appointment %}
+                    <button onclick="document.getElementById('booking-modal').style.display='flex'"
+                        class="btn w-full text-center justify-center">
+                        <i class="fas fa-calendar-plus mr-8"></i> Schedule Appointment
+                    </button>
+                    {% else %}
+                    <div class="text-center p-10 bg-gray-50 rounded-8 border-1-e2e8f0 text-sm text-gray-600 mb-10">
+                        <i class="fas fa-check-circle text-success"></i> Active Appointment Exists
+                    </div>
+                    {% endif %}
+                    <button onclick="document.getElementById('referral-form').style.display='flex'"
+                        class="btn w-full text-center justify-center btn-outline">
+                        <i class="fas fa-file-medical mr-8"></i> Generate Referral
+                    </button>
+                    <a href="mailto:{{ student.email }}" class="btn btn-outline w-full text-center justify-center">
+                        <i class="fas fa-envelope mr-8"></i> Email Student
+                    </a>
+                </div>
+            </div>
+
+
+            <!-- PHQ-9 History (Moved here) -->
+            <div class="card">
+                <h3>PHQ-9 History</h3>
+                {% if phq9_history %}
+                <div class="table-container">
+                    <table class="styled-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Score</th>
+                                <th>Severity</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for result in phq9_history %}
+                            <tr class="phq-row"
+                                onclick="window.location.href='{{ url_for('professional.view_assessment', result_id=result.id) }}'"
+                                style="cursor: pointer; transition: background 0.2s;">
+                                <td>{{ result.date.strftime('%d/%m') }}</td>
+                                <td><strong>{{ result.total_score }}</strong></td>
+                                <td>
+                                    <span
+                                        class="badge {% if result.severity == 'Severe' or result.severity == 'High' %}badge-high{% elif result.severity == 'Moderate' %}badge-medium{% else %}badge-low{% endif %} text-xs">
+                                        {{ result.severity }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <!-- PHQ-9 Pagination -->
+                <div id="phqPagination"
+                    style="display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 16px;">
+                </div>
+                {% else %}
+                <div class="text-gray-600 text-sm text-center p-12">No assessments recorded.</div>
+                {% endif %}
+            </div>
+
+            <!-- Notes (Renamed from Session Notes) -->
+            <div class="card">
+                <h3>Notes</h3>
+                <form action="{{ url_for('professional.add_note') }}" method="POST" class="mb-20">
+                    <input type="hidden" name="student_id" value="{{ student.id }}">
+                    <textarea name="content" rows="3" placeholder="Write a note..." required
+                        class="mb-10 w-full p-12 rounded-8 border-1-e2e8f0 font-inherit"></textarea>
+
+                    <div class="flex-justify-end-gap-12">
+                        <!-- Confidential toggle removed per user request -->
+                        <input type="hidden" name="is_confidential" value="0">
+                        <button type="submit" class="btn p-8-20 text-sm">Add Note</button>
+                    </div>
+                </form>
+
+                {% if notes %}
+                <div class="max-h-400 overflow-y-auto pr-4">
+                    {% for note in notes %}
+                    <div class="timeline-item note-public">
+                        <div class="timeline-header">
+                            <small>{{ note.created_at.strftime('%d %b %Y') }}</small>
+                        </div>
+                        <p class="text-base text-gray-800">{{ note.content }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Referral History -->
+            <div class="card">
+                <h3>Referral History</h3>
+                {% if referrals %}
+                <div class="flex-col-gap-16">
+                    {% for ref in referrals %}
+                    <div class="pb-16 border-bottom-1-e2e8f0 referral-item">
+                        <div class="flex-justify-between-align-center mb-6">
+                            <strong class="text-gray-800">{{ ref.referral_type }}</strong>
+                            <small class="text-gray-600">{{ ref.created_at.strftime('%d %b') }}</small>
+                        </div>
+                        <p class="text-sm text-gray-600 mb-10 leading-1-5">{{ ref.reason | truncate(60) }}</p>
+                        <a href="{{ url_for('professional.download_referral', referral_id=ref.id) }}"
+                            class="text-accent text-sm text-decoration-none font-medium flex-align-center">
+                            <i class="fas fa-download mr-6"></i> Download PDF
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+                <!-- Referral Pagination -->
+                <div id="referralPagination"
+                    style="display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 16px;">
+                </div>
+                {% else %}
+                <p class="text-gray-600 text-sm text-center p-12">No referrals generated.</p>
+                {% endif %}
+            </div>
+
+
+        </div>
+    </div>
+</div>
+
+<!-- Booking Modal -->
+<div id="booking-modal" class="modal-overlay">
+    <div class="modal-content">
+        <div class="p-20-24 bg-gray-50 flex-justify-between-align-center border-bottom-1-e2e8f0">
+            <h3 class="m-0 text-lg">Schedule Appointment</h3>
+            <button type="button" onclick="document.getElementById('booking-modal').style.display='none'"
+                class="bg-none border-none text-xl cursor-pointer text-gray-500 transition-color-2s">&times;</button>
+        </div>
+        <form action="{{ url_for('appointments.create_for_student', student_id=student.id) }}" method="POST">
+            <div class="p-20">
+                <div class="form-group mb-16">
+                    <label class="block mb-8 font-medium text-gray-700">Date & Time:</label>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <input type="date" name="appointment_date" required
+                            min="{{ datetime.utcnow().strftime('%Y-%m-%d') }}"
+                            class="w-full p-10 rounded-8 border-1-e2e8f0 bg-white font-inherit">
+                        <input type="time" name="appointment_time" required
+                            class="w-full p-10 rounded-8 border-1-e2e8f0 bg-white font-inherit">
+                    </div>
+                </div>
+
+                <div class="form-group mb-16">
+                    <label class="block mb-8 font-medium text-gray-700">Session Type:</label>
+                    <select name="appointment_type" class="w-full p-10 rounded-8 border-1-e2e8f0 bg-white">
+                        <option value="online">Online Video</option>
+                        <option value="in_person">In Person</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="block mb-8 font-medium text-gray-700">Notes (Optional):</label>
+                    <textarea name="notes" rows="3" placeholder="Session focus or instructions..."
+                        class="w-full p-12 rounded-8 border-1-e2e8f0 font-inherit"></textarea>
+                </div>
+            </div>
+            <div class="p-20-24 bg-gray-50 flex-justify-end-gap-12 border-top-1-e2e8f0">
+                <button type="button" onclick="document.getElementById('booking-modal').style.display='none'"
+                    class="btn btn-outline">Cancel</button>
+                <button type="submit" class="btn">Schedule</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Referral Modal -->
+<div id="referral-form" class="modal-overlay">
+    <div class="modal-content">
+        <div class="p-20-24 bg-gray-50 flex-justify-between-align-center border-bottom-1-e2e8f0">
+            <h3 class="m-0 text-lg">Generate Referral Letter</h3>
+            <button type="button" onclick="document.getElementById('referral-form').style.display='none'"
+                class="bg-none border-none text-xl cursor-pointer text-gray-500 transition-color-2s">&times;</button>
+        </div>
+        <form action="{{ url_for('professional.create_referral') }}" method="POST">
+            <div class="p-20">
+                <input type="hidden" name="student_id" value="{{ student.id }}">
+
+                <div class="form-group">
+                    <label class="block mb-8 font-medium text-gray-700">Referral To:</label>
+                    <select name="referral_type" class="w-full p-10 rounded-8 border-1-e2e8f0 bg-white">
+                        <option value="Klinik Kesihatan">Klinik Kesihatan</option>
+                        <option value="Psychiatrist">Psychiatrist (Hospital)</option>
+                        <option value="University Health Center">University Health Center</option>
+                        <option value="Emergency Department">Emergency Department</option>
+                    </select>
+                </div>
+
+                <div class="form-group mt-16">
+                    <label class="block mb-8 font-medium text-gray-700">Reason for Referral:</label>
+                    <textarea name="reason" rows="4" required placeholder="Describe symptoms and immediate risks..."
+                        class="w-full p-12 rounded-8 border-1-e2e8f0 font-inherit"></textarea>
+                </div>
+            </div>
+            <div class="p-20-24 bg-gray-50 flex-justify-end-gap-12 border-top-1-e2e8f0">
+                <button type="button" onclick="document.getElementById('referral-form').style.display='none'"
+                    class="btn btn-outline">Cancel</button>
+                <button type="submit" class="btn">Generate & Download</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    /* Pagination Button Styles */
+    .page-btn {
+        padding: 6px 12px;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        background: white;
+        color: #4a5568;
+        font-size: 0.8rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .page-btn:hover {
+        background: #f7fafc;
+        border-color: var(--accent-color);
+        color: var(--accent-color);
+    }
+
+    .page-btn.active {
+        background: var(--primary-gradient);
+        border-color: transparent;
+        color: #1a202c;
+        font-weight: 700;
+    }
+
+    .page-btn:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        function setupPagination(itemSelector, containerId, perPage, fnName) {
+            const items = document.querySelectorAll(itemSelector);
+            const totalPages = Math.ceil(items.length / perPage);
+
+            function renderPage(page) {
+                items.forEach((item, idx) => {
+                    const start = (page - 1) * perPage;
+                    const end = start + perPage;
+                    item.style.display = (idx >= start && idx < end) ? '' : 'none';
+                });
+                const container = document.getElementById(containerId);
+                if (!container || totalPages <= 1) return;
+                let html = '';
+                html += `<button class="page-btn" onclick="${fnName}(${page - 1})" ${page === 1 ? 'disabled' : ''}>&laquo; Prev</button>`;
+                for (let i = 1; i <= totalPages; i++) {
+                    html += `<button class="page-btn ${i === page ? 'active' : ''}" onclick="${fnName}(${i})">${i}</button>`;
+                }
+                html += `<button class="page-btn" onclick="${fnName}(${page + 1})" ${page === totalPages ? 'disabled' : ''}>Next &raquo;</button>`;
+                container.innerHTML = html;
+            }
+
+            window[fnName] = function (page) {
+                if (page < 1 || page > totalPages) return;
+                renderPage(page);
+            };
+
+            if (items.length > 0) renderPage(1);
+        }
+
+        // Risk Flags: 5 per page
+        setupPagination('.risk-item', 'riskPagination', 5, 'goToRiskPage');
+        // Referral History: 3 per page
+        setupPagination('.referral-item', 'referralPagination', 2, 'goToRefPage');
+        // PHQ-9 History: 5 per page
+        setupPagination('.phq-row', 'phqPagination', 5, 'goToPhqPage');
+    });
+</script>
+
+<!-- Confirmation Modal -->
+<div id="resolveModal" class="modal-overlay"
+    style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center; backdrop-filter: blur(4px);">
+    <div
+        style="background: white; width: 90%; max-width: 450px; border-radius: 12px; padding: 0; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); overflow: hidden; animation: modalSlideUp 0.3s ease-out;">
+        <div style="padding: 24px; text-align: center;">
+            <div
+                style="width: 60px; height: 60px; background: #def7ec; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">
+                <i class="fas fa-check-double" style="font-size: 28px; color: #046c4e;"></i>
+            </div>
+            <h3 style="margin-bottom: 12px; font-size: 1.25rem; color: #1a202c;">Resolve All Risks?</h3>
+            <p style="color: #4a5568; margin-bottom: 24px; line-height: 1.6;">
+                This will mark <strong>ALL</strong> currently active risk flags for <strong>{{ student.name }}</strong>
+                as resolved.
+                <br><br>
+                <span class="text-sm text-gray-500">Please ensure you have reviewed the necessary information.</span>
+            </p>
+
+            <form action="{{ url_for('professional.resolve_all_risks', user_id=student.id) }}" method="POST">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                    <button type="button" onclick="closeResolveModal()" class="btn btn-outline"
+                        style="justify-content: center;">Cancel</button>
+                    <button type="submit" class="btn"
+                        style="background: #48bb78; color: white; border: none; justify-content: center;">Confirm
+                        Resolve</button>
+                </div>
+            </form>
+        </div>
+        <div style="background: #f7fafc; padding: 12px 24px; border-top: 1px solid #edf2f7; text-align: center;">
+            <small style="color: #a0aec0;"><i class="fas fa-lock mr-6"></i> This action is logged.</small>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openResolveModal() {
+        const modal = document.getElementById('resolveModal');
+        modal.style.display = 'flex';
+    }
+
+    function closeResolveModal() {
+        const modal = document.getElementById('resolveModal');
+        modal.style.display = 'none';
+    }
+
+    // Close on click outside
+    document.getElementById('resolveModal').addEventListener('click', function (e) {
+        if (e.target === this) {
+            closeResolveModal();
+        }
+    });
+
+    // Add animation styles
+    const style = document.createElement('style');
+    style.innerHTML = `
+        @keyframes modalSlideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    `;
+    document.head.appendChild(style);
+</script>
+{% endblock %}

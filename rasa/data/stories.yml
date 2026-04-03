@@ -1,0 +1,12 @@
+version: "3.1"
+
+stories:
+- story: happy path
+  steps:
+  - intent: mood_happy
+  - action: utter_default
+
+- story: sad path
+  steps:
+  - intent: mood_unhappy
+  - action: utter_default

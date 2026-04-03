@@ -1,0 +1,4 @@
+"""
+Routes module package initialization.
+"""
+

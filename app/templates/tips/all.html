@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}All Tips - MindaConnect{% endblock %}
+
+{% block content %}
+<div class="content">
+    <h1>All Mental Health Tips</h1>
+    
+    {% if tips_by_severity %}
+        {% for severity, tips in tips_by_severity.items() %}
+            <h2 style="margin-top: 30px; color: #4a90e2;">{{ severity }} Depression</h2>
+            {% for tip in tips %}
+                <div class="card" style="margin-bottom: 20px;">
+                    <h3>{{ tip.title }}</h3>
+                    <p style="white-space: pre-line;">{{ tip.content }}</p>
+                </div>
+            {% endfor %}
+        {% endfor %}
+    {% else %}
+        <div class="card text-center" style="padding: 40px;">
+            <p style="font-size: 18px;">No tips available at the moment.</p>
+        </div>
+    {% endif %}
+    
+    <div class="mt-4">
+        <a href="{{ url_for('tips.personalized') }}" class="btn">View Personalized Tips</a>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Add Tip - MindaConnect{% endblock %}
+
+{% block content %}
+<div class="content">
+    <h1>Add New Mental Health Tip</h1>
+
+    <form method="POST" action="{{ url_for('professional.add_tip') }}">
+        <div class="form-group">
+            <label for="title">Title:</label>
+            <input type="text" id="title" name="title" required>
+        </div>
+
+        <div class="form-group">
+            <label for="severity_level">Target Severity Level:</label>
+            <select id="severity_level" name="severity_level" required>
+                <option value="">-- Select Severity --</option>
+                <option value="None/Minimal">None/Minimal</option>
+                <option value="Mild">Mild</option>
+                <option value="Moderate">Moderate</option>
+                <option value="Moderately Severe">Moderately Severe</option>
+                <option value="Severe">Severe</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="content">Content:</label>
+            <textarea id="content" name="content" rows="10" required></textarea>
+        </div>
+
+        <div class="form-group">
+            <label style="display: flex; align-items: center;">
+                <input type="checkbox" id="active" name="active" checked style="width: auto; margin-right: 10px;">
+                Active (visible to users)
+            </label>
+        </div>
+
+        <button type="submit" class="btn">Add Tip</button>
+        <a href="{{ url_for('professional.tips') }}" class="btn" style="background-color: #95a5a6;">Cancel</a>
+    </form>
+</div>
+{% endblock %}

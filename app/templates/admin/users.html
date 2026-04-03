@@ -1,0 +1,408 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Users - MindaConnect{% endblock %}
+
+{% block content %}
+<style>
+    .glass-card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        box-shadow: 0 8px 32px rgba(148, 185, 255, 0.15);
+        border: 1px solid rgba(255, 255, 255, 0.8);
+        overflow: hidden;
+        transition: transform 0.3s ease;
+    }
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+    }
+
+    .page-title {
+        font-size: 2rem;
+        font-weight: 800;
+        /* These properties are now handled by inline style on the h1 tag */
+    }
+
+    /* Modern Controls Container */
+    .controls-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+        background: rgba(255, 255, 255, 0.8);
+        padding: 10px;
+        border-radius: 16px;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    }
+
+    .tabs-container {
+        display: flex;
+        gap: 5px;
+    }
+
+    .tab-btn {
+        padding: 12px 24px;
+        border: none;
+        background: transparent;
+        color: #64748b;
+        font-weight: 600;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        font-size: 0.95rem;
+    }
+
+    .tab-btn.active {
+        background: white;
+        color: #1e293b;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        font-weight: 700;
+    }
+
+    .tab-btn:hover:not(.active) {
+        background: rgba(255, 255, 255, 0.5);
+        color: #334155;
+    }
+
+    /* Modern Table */
+    .table-container {
+        padding: 0;
+        background: transparent;
+        box-shadow: none;
+        border: none;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0 12px;
+        padding: 0 20px;
+    }
+
+    th {
+        text-align: left;
+        padding: 15px 24px;
+        color: #64748b;
+        font-weight: 700;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        /* Removed background */
+        border-bottom: none;
+    }
+
+    td {
+        padding: 24px;
+        background: white;
+        color: #334155;
+        font-size: 0.95rem;
+        border: none;
+        vertical-align: middle;
+    }
+
+    tr:last-child td {
+        border-bottom: none;
+    }
+
+    /* Removed tr transition */
+
+    /* Removed tbody tr:hover */
+
+    /* Floating Row Style */
+    tbody tr {
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+    }
+
+    tbody tr td:first-child {
+        border-top-left-radius: 16px;
+        border-bottom-left-radius: 16px;
+        font-weight: 600;
+        color: #1e293b;
+        border-left: 4px solid transparent;
+    }
+
+    tbody tr td:last-child {
+        border-top-right-radius: 16px;
+        border-bottom-right-radius: 16px;
+    }
+
+    /* Buttons - Professional Theme */
+    .btn-action {
+        padding: 8px 16px;
+        border-radius: 12px;
+        border: none;
+        cursor: pointer;
+        font-size: 0.85rem;
+        font-weight: 600;
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 36px;
+        justify-content: center;
+    }
+
+    .btn-edit {
+        background-color: #ecfdf5;
+        /* Emerald 50 */
+        color: #059669;
+        /* Emerald 600 */
+        border: 1px solid rgba(5, 150, 105, 0.1);
+    }
+
+    .btn-edit:hover {
+        background-color: #d1fae5;
+        /* Emerald 100 */
+        color: #047857;
+        /* Emerald 700 */
+        transform: translateY(-1px);
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-delete {
+        background-color: #fff1f2;
+        /* Rose 50 */
+        color: #e11d48;
+        /* Rose 600 */
+        width: 36px;
+        padding: 0;
+        border: 1px solid rgba(225, 29, 72, 0.1);
+    }
+
+    .btn-delete:hover {
+        background-color: #ffe4e6;
+        /* Rose 100 */
+        color: #be123c;
+        /* Rose 700 */
+        transform: translateY(-1px);
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-add {
+        background: var(--primary-gradient);
+        color: #1a202c !important;
+        /* Dark text for contrast on pastel gradient */
+        padding: 10px 24px;
+        border-radius: 12px;
+        text-decoration: none;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s ease;
+        border: none;
+        box-shadow: 0 4px 15px rgba(148, 185, 255, 0.3);
+        /* Matches system shadow color */
+        height: auto;
+    }
+
+    .btn-add:hover {
+        background: var(--primary-gradient-strong);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(148, 185, 255, 0.4);
+    }
+
+    /* Action Column Layout */
+    .actions-cell {
+        display: flex;
+        gap: 8px;
+        justify-content: flex-end;
+        align-items: center;
+    }
+
+    /* Animations */
+    .fade-in {
+        animation: fadeIn 0.4s ease-out forwards;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Staggered Row Animation */
+    .stagger-row {
+        opacity: 0;
+        /* Ensured opacity starts at 0 */
+        animation: slideInUp 0.5s ease-out forwards;
+    }
+
+    @keyframes slideInUp {
+        0% {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        100% {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+
+<div class="content">
+    <div class="page-header fade-in">
+        <h1 class="page-title" style="color: #1e293b; font-size: 2.2rem; margin: 0;">
+            User Management
+        </h1>
+        <a href="{{ url_for('admin.dashboard') }}" class="btn-action"
+            style="background: white; color: #64748b; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+            <i class="fas fa-arrow-left"></i> Back
+        </a>
+    </div>
+
+    <!-- Controls Row -->
+    <div class="controls-row fade-in" style="animation-delay: 0.1s;">
+        <div class="tabs-container">
+            <button class="tab-btn active" onclick="openTab(event, 'counselors')">Professionals</button>
+            <button class="tab-btn" onclick="openTab(event, 'students')">Students</button>
+        </div>
+
+        <a href="{{ url_for('admin.add_professional') }}" class="btn-add" style="white-space: nowrap;">
+            <i class="fas fa-plus"></i> New Professional
+        </a>
+    </div>
+
+    <!-- Counselors Tab -->
+    <div id="counselors" class="tab-content" style="display: block;">
+        {% if counselors %}
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th width="30%">Professional Name</th>
+                        <th width="30%">Email Address</th>
+                        <th width="20%">Contact</th>
+                        <th width="20%" style="text-align: right;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in counselors %}
+                    <tr class="row-professional stagger-row" style="animation-delay: {{ loop.index0 * 0.1 }}s;">
+                        <td>
+                            <div class="user-info">
+                                <div style="font-weight: 700; color: #1e293b; font-size: 1rem;">{{ user.name }}
+                                </div>
+                                <div style="font-size: 0.8rem; color: #94a3b8; font-weight: 500;">Mental Health Pro
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span
+                                style="background: #f1f5f9; padding: 6px 12px; border-radius: 20px; font-weight: 500; font-size: 0.9rem; color: #475569;">
+                                {{ user.email }}
+                            </span>
+                        </td>
+                        <td style="font-weight: 600; color: #64748b;">{{ user.contact_no }}</td>
+                        <td>
+                            <div class="actions-cell">
+                                <a href="{{ url_for('admin.edit_counselor', user_id=user.id) }}"
+                                    class="btn-action btn-edit" title="Edit">
+                                    <i class="fas fa-edit"></i> Edit
+                                </a>
+                                <form method="POST" action="{{ url_for('admin.delete_user', user_id=user.id) }}"
+                                    style="display: inline;" onsubmit="return confirm('Delete this counselor?');">
+                                    <button type="submit" class="btn-action btn-delete" title="Delete">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="glass-card fade-in" style="padding: 60px; text-align: center; color: #64748b;">
+            <i class="fas fa-user-md" style="font-size: 3rem; margin-bottom: 20px; opacity: 0.5; color: #cbd5e1;"></i>
+            <p style="font-size: 1.1rem; font-weight: 500;">No professionals found.</p>
+            <p style="font-size: 0.9rem;">Click "New Professional" above to get started.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Students Tab -->
+    <div id="students" class="tab-content" style="display: none;">
+        {% if students %}
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th width="40%">Student Name</th>
+                        <th width="40%">Email Address</th>
+                        <th width="20%" style="text-align: right;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in students %}
+                    <tr class="row-student stagger-row" style="animation-delay: {{ loop.index0 * 0.1 }}s;">
+                        <td>
+                            <div class="user-info">
+                                <div style="font-weight: 700; color: #1e293b; font-size: 1rem;">{{ user.name }}
+                                </div>
+                                <div style="font-size: 0.8rem; color: #94a3b8; font-weight: 500;">Student</div>
+                            </div>
+                        </td>
+                        <td>
+                            <span
+                                style="background: #f1f5f9; padding: 6px 12px; border-radius: 20px; font-weight: 500; font-size: 0.9rem; color: #475569;">
+                                {{ user.email }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="actions-cell">
+                                <form method="POST" action="{{ url_for('admin.delete_user', user_id=user.id) }}"
+                                    style="display: inline;" onsubmit="return confirm('Delete this student?');">
+                                    <button type="submit" class="btn-action btn-delete">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="glass-card fade-in" style="padding: 60px; text-align: center; color: #64748b;">
+            <i class="fas fa-user-graduate"
+                style="font-size: 3rem; margin-bottom: 20px; opacity: 0.5; color: #cbd5e1;"></i>
+            <p style="font-size: 1.1rem; font-weight: 500;">No students registered yet.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    function openTab(evt, tabName) {
+        var i, tabcontent, tablinks;
+        tabcontent = document.getElementsByClassName("tab-content");
+        for (i = 0; i < tabcontent.length; i++) {
+            tabcontent[i].style.display = "none";
+        }
+        tablinks = document.getElementsByClassName("tab-btn");
+        for (i = 0; i < tablinks.length; i++) {
+            tablinks[i].className = tablinks[i].className.replace(" active", "");
+        }
+        document.getElementById(tabName).style.display = "block";
+        evt.currentTarget.className += " active";
+    }
+</script>
+{% endblock %}

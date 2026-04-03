@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+
+{% block title %}Personalized Tips - MindaConnect{% endblock %}
+
+{% block content %}
+<div class="content fade-in">
+    <!-- Header / Navigation -->
+    <div style="margin-bottom: 32px; display: flex; align-items: center; justify-content: space-between;">
+        <a href="{{ url_for('main.dashboard') }}" class="btn-text"
+            style="font-size: 0.95rem; color: #718096; text-decoration: none; display: flex; align-items: center; gap: 8px;">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+        <span class="badge" style="background: #e2e8f0; color: #4a5568;">{{ tips|length }} Tips Available</span>
+    </div>
+
+    <!-- Context Banner -->
+    <div
+        style="background: var(--primary-gradient); border-radius: 20px; padding: 32px; box-shadow: 0 10px 25px rgba(56, 178, 172, 0.25); margin-bottom: 40px; display: flex; gap: 24px; align-items: center; color: #2d3748; position: relative; overflow: hidden;">
+        <!-- Background decoration -->
+        <div
+            style="position: absolute; top: -20px; right: -20px; width: 100px; height: 100px; background: rgba(255,255,255,0.1); border-radius: 50%;">
+        </div>
+        <div
+            style="position: absolute; bottom: -30px; left: 40px; width: 80px; height: 80px; background: rgba(255,255,255,0.1); border-radius: 50%;">
+        </div>
+
+        <div
+            style="width: 60px; height: 60px; background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(5px); border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 1.75rem; flex-shrink: 0; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
+            <i class="fas fa-magic" style="color: var(--accent-color);"></i>
+        </div>
+        <div style="position: relative; z-index: 1;">
+            <h3 style="margin: 0 0 8px 0; color: #2d3748; font-size: 1.25rem; font-weight: 800; letter-spacing: 0.5px;">
+                Personalized for You</h3>
+            <p style="margin: 0; color: #4a5568; line-height: 1.6; font-size: 1.05rem;">
+                Curated based on your latest assessment result: <strong>{{ severity }}</strong>.
+                These strategies are designed to help support your mental well-being.
+            </p>
+        </div>
+    </div>
+
+    {% if tips %}
+    <div class="tips-grid">
+        {% for tip in tips %}
+        <div class="tip-card card-{{ severity|lower }}">
+            <div class="tip-header">
+                <div class="tip-icon icon-{{ severity|lower }}">💡</div>
+                <small class="tip-date">{{ tip.created_at.strftime('%b %d') }}</small>
+            </div>
+            <h3>{{ tip.title }}</h3>
+            <div class="tip-body">
+                <p>{{ tip.content }}</p>
+            </div>
+            <div class="tip-footer">
+                <div class="tag tag-{{ severity|lower }}">{{ severity }} Level</div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon"
+            style="background: #f0fff4; color: #38a169; width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 24px;">
+            🌱</div>
+        <h3 style="color: #2d3748;">No tips found</h3>
+        <p style="color: #718096;">We don't have specific tips for this level yet.</p>
+        <a href="{{ url_for('tips.all_tips') }}" class="btn btn-outline" style="margin-top: 16px;">Browse All Tips</a>
+    </div>
+    {% endif %}
+
+    <div style="margin-top: 60px; text-align: center;">
+        <p style="color: #a0aec0; margin-bottom: 20px; font-weight: 500;">Feel like your status has changed?</p>
+        <a href="{{ url_for('phq9.assessment') }}" class="btn btn-outline"
+            style="border: 2px solid #e2e8f0; color: #718096; padding: 12px 30px; font-weight: 600; border-radius: 50px;">Take
+            New Assessment</a>
+    </div>
+</div>
+
+<style>
+    .tips-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 32px;
+    }
+
+    .tip-card {
+        background: white;
+        border-radius: 20px;
+        padding: 32px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+        border: none;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        position: relative;
+        overflow: hidden;
+    }
+
+    /* Dynamic styling based on severity */
+    /* Default / Low Styling */
+    .card-low,
+    .card-none,
+    .card-minimal {
+        background: linear-gradient(145deg, #ffffff 0%, #f0fff4 100%);
+        border: 1px solid #c6f6d5;
+    }
+
+    .icon-low,
+    .icon-none,
+    .icon-minimal {
+        background: #c6f6d5;
+        color: #22543d;
+    }
+
+    .tag-low,
+    .tag-none,
+    .tag-minimal {
+        background: #c6f6d5;
+        color: #22543d;
+    }
+
+    /* Mild / Moderate Styling */
+    .card-mild,
+    .card-moderate {
+        background: linear-gradient(145deg, #ffffff 0%, #fffaf0 100%);
+        border: 1px solid #feebc8;
+    }
+
+    .icon-mild,
+    .icon-moderate {
+        background: #feebc8;
+        color: #744210;
+    }
+
+    .tag-mild,
+    .tag-moderate {
+        background: #feebc8;
+        color: #744210;
+    }
+
+    /* Severe / Moderately Severe Styling */
+    .card-severe,
+    .card-moderately\ severe {
+        background: linear-gradient(145deg, #ffffff 0%, #fff5f5 100%);
+        border: 1px solid #fed7d7;
+    }
+
+    .icon-severe,
+    .icon-moderately\ severe {
+        background: #fed7d7;
+        color: #742a2a;
+    }
+
+    .tag-severe,
+    .tag-moderately\ severe {
+        background: #fed7d7;
+        color: #742a2a;
+    }
+
+    .tip-card:hover {
+        transform: translateY(-8px) scale(1.02);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+        z-index: 10;
+    }
+
+    .tip-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .tip-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.6rem;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .tip-date {
+        color: #a0aec0;
+        font-weight: 700;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .tip-card h3 {
+        font-size: 1.3rem;
+        color: #2d3748;
+        font-weight: 800;
+        margin-bottom: 16px;
+        line-height: 1.3;
+    }
+
+    .tip-body {
+        flex: 1;
+        margin-bottom: 24px;
+    }
+
+    .tip-body p {
+        color: #4a5568;
+        line-height: 1.7;
+        font-size: 1.05rem;
+        white-space: pre-line;
+    }
+
+    .tip-footer {
+        padding-top: 20px;
+        border-top: 2px solid rgba(0, 0, 0, 0.03);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .tag {
+        padding: 6px 14px;
+        border-radius: 30px;
+        font-size: 0.75rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 80px 40px;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+        max-width: 600px;
+        margin: 0 auto;
+    }
+</style>
+{% endblock %}

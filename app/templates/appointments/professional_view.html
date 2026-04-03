@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Professional Appointments - MindaConnect{% endblock %}
+
+{% block content %}
+<div class="content">
+    <h1>Your Appointments</h1>
+
+    {% if appointments %}
+    <table>
+        <thead>
+            <tr>
+                <th>Student Name</th>
+                <th>Date & Time</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for appointment in appointments %}
+            <tr>
+                <td>{{ appointment.student.name }}</td>
+                <td>{{ appointment.appointment_date.strftime('%Y-%m-%d %H:%M') }}</td>
+                <td>
+                    <span style="
+                                padding: 5px 10px;
+                                border-radius: 4px;
+                                {% if appointment.status == 'approved' %}background-color: #d4edda; color: #155724;
+                                {% elif appointment.status == 'declined' or appointment.status == 'cancelled' %}background-color: #f8d7da; color: #721c24;
+                                {% elif appointment.status == 'pending' %}background-color: #fff3cd; color: #856404;
+                                {% else %}background-color: #d1ecf1; color: #0c5460;{% endif %}
+                            ">
+                        {{ appointment.status.title() }}
+                    </span>
+                </td>
+                <td>
+                    <a href="{{ url_for('appointments.details', appointment_id=appointment.id) }}"
+                        class="btn btn-outline">View Details</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="card text-center" style="padding: 40px;">
+        <p style="font-size: 18px;">No appointments at the moment.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

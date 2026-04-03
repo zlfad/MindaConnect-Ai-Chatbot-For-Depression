@@ -1,0 +1,37 @@
+# MindaConnect - Python Dependencies
+
+# Web Framework
+Flask==3.0.0
+Werkzeug==3.0.1
+
+# Database
+Flask-SQLAlchemy==3.1.1
+SQLAlchemy==2.0.23
+PyMySQL==1.1.0
+Flask-Migrate==4.0.5
+
+# Authentication & Security
+Flask-Login==0.6.3
+
+# Environment Variables
+python-dotenv==1.0.0
+
+# Email Support
+Flask-Mail==0.9.1
+
+# PDF Generation
+fpdf2==2.7.9
+
+# HTTP Requests (for Rasa NLU API)
+requests==2.31.0
+
+# Markdown Rendering (for chatbot responses)
+markdown==3.5.1
+
+# NLP/AI Libraries (required for AI chatbot)
+# NOTE: Install PyTorch with CUDA support FIRST before these:
+#   pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121
+# Then install the rest:
+transformers>=4.35.0
+peft>=0.7.0
+accelerate>=0.25.0

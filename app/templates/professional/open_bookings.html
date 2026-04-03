@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}Open Bookings - MindaConnect{% endblock %}
+
+{% block content %}
+<div class="content">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h1>Open Booking Requests</h1>
+        <a href="{{ url_for('professional.dashboard') }}" class="btn btn-outline">Back to Dashboard</a>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 15px;">
+        {% if open_appointments %}
+        {% for appt in open_appointments %}
+        <div class="card booking-card"
+            style="display: flex; flex-direction: row; justify-content: space-between; align-items: center; padding: 25px; gap: 20px; transition: all 0.2s ease; border: 1px solid #edf2f7; border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.02);">
+
+            <!-- Left: Info -->
+            <div style="flex: 1; min-width: 250px;">
+                <div style="display: flex; align-items: center; margin-bottom: 12px;">
+                    <h3 style="margin: 0; font-size: 1.25rem; font-weight: 700; color: #1a202c;">{{ appt.student.name }}
+                    </h3>
+                    <span class="badge"
+                        style="margin-left: 12px; font-size: 0.8rem; padding: 6px 12px; border-radius: 20px; 
+                                 background: {% if appt.appointment_type == 'online' %}#ebf8ff{% else %}#f0fff4{% endif %}; 
+                                 color: {% if appt.appointment_type == 'online' %}#3182ce{% else %}#38a169{% endif %};
+                                 border: 1px solid {% if appt.appointment_type == 'online' %}#bee3f8{% else %}#c6f6d5{% endif %};">
+                        {{ appt.appointment_type|title }}
+                    </span>
+                </div>
+
+                <div style="display: flex; flex-wrap: wrap; gap: 15px; color: #4a5568; font-size: 0.95rem;">
+                    <div style="display: flex; align-items: center;">
+                        <i class="far fa-calendar-alt" style="margin-right: 8px; color: #718096;"></i>
+                        {{ appt.appointment_date.strftime('%d %b %Y, %I:%M %p') }}
+                    </div>
+
+                    {% if appt.student.contact_no %}
+                    <div style="display: flex; align-items: center;">
+                        <i class="fas fa-phone-alt" style="margin-right: 8px; color: #718096;"></i>
+                        {{ appt.student.contact_no }}
+                    </div>
+                    {% endif %}
+                </div>
+
+                {% if appt.notes %}
+                <div
+                    style="margin-top: 15px; font-size: 0.95rem; color: #4a5568; background: #f8fafc; padding: 12px 16px; border-radius: 8px; border-left: 4px solid #cbd5e0;">
+                    <strong style="color: #2d3748;">Note:</strong> {{ appt.notes }}
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Right: Action -->
+            <div style="text-align: right; min-width: 160px;">
+                <a href="{{ url_for('appointments.accept_appointment', appointment_id=appt.id) }}"
+                    class="btn btn-primary-gradient"
+                    style="white-space: nowrap; padding: 12px 28px; font-weight: 600; box-shadow: 0 4px 6px rgba(50, 50, 93, 0.11), 0 1px 3px rgba(0, 0, 0, 0.08);">
+                    Accept Request
+                </a>
+            </div>
+        </div>
+
+        <style>
+            .booking-card:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05) !important;
+                border-color: #bee3f8 !important;
+            }
+        </style>
+        {% endfor %}
+        {% else %}
+        <div class="card" style="text-align: center; padding: 40px; color: #718096;">
+            <i class="fas fa-calendar-check" style="font-size: 3rem; margin-bottom: 15px; color: #cbd5e0;"></i>
+            <p>No open booking requests at the moment.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Conversation Summaries{% endblock %}
+
+{% block content %}
+<h2>Conversation Summaries</h2>
+<p>Review summaries generated from high-risk or appointment-booking conversations.</p>
+
+<div class="card-container">
+    <style>
+        .card-high {
+            border-left: 5px solid #e74c3c !important;
+        }
+
+        .card-low {
+            border-left: 5px solid #2ecc71 !important;
+        }
+    </style>
+
+    {% if summaries %}
+    {% for summary in summaries %}
+    <div class="card {% if summary.risk_level == 'High' %}card-high{% else %}card-low{% endif %}"
+        style="margin-bottom: 20px; padding: 20px; background: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+        <h3>User ID: {{ summary.user_id }}</h3>
+        <p><strong>Date:</strong> {{ summary.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+        <p><strong>Risk Level:</strong> {{ summary.risk_level }}</p>
+        <hr style="margin: 15px 0; border: 0; border-top: 1px solid #eee;">
+        <div style="background: #f9f9f9; padding: 15px; border-radius: 5px;">
+            <pre style="white-space: pre-wrap; font-family: inherit; margin: 0;">{{ summary.summary_text }}</pre>
+        </div>
+        <div style="margin-top: 15px;">
+            <a href="{{ url_for('professional.student_profile', user_id=summary.user_id) }}" class="btn btn-sm">View
+                Profile</a>
+        </div>
+    </div>
+    {% endfor %}
+    {% else %}
+    <p>No summaries found.</p>
+    {% endif %}
+
+</div>
+{% endblock %}

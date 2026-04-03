@@ -1,0 +1,109 @@
+{
+  "mood_happy": {
+    "precision": 0.2727272727272727,
+    "recall": 0.3,
+    "f1-score": 0.28571428571428564,
+    "support": 10,
+    "confused_with": {
+      "mood_unhappy": 4,
+      "suicide_intent": 2
+    }
+  },
+  "suicide_intent": {
+    "precision": 0.7,
+    "recall": 0.8235294117647058,
+    "f1-score": 0.7567567567567567,
+    "support": 17,
+    "confused_with": {
+      "appointment_request": 2,
+      "self_harm": 1
+    }
+  },
+  "academic_pressure": {
+    "precision": 0.8,
+    "recall": 0.5333333333333333,
+    "f1-score": 0.64,
+    "support": 15,
+    "confused_with": {
+      "stress": 3,
+      "suicide_intent": 1
+    }
+  },
+  "self_harm": {
+    "precision": 0.6363636363636364,
+    "recall": 0.5,
+    "f1-score": 0.56,
+    "support": 14,
+    "confused_with": {
+      "stress": 2,
+      "phq9_retake": 2
+    }
+  },
+  "emergency": {
+    "precision": 0.5833333333333334,
+    "recall": 0.6363636363636364,
+    "f1-score": 0.6086956521739131,
+    "support": 11,
+    "confused_with": {
+      "appointment_request": 2,
+      "suicide_intent": 1
+    }
+  },
+  "phq9_retake": {
+    "precision": 0.75,
+    "recall": 0.9,
+    "f1-score": 0.8181818181818182,
+    "support": 10,
+    "confused_with": {
+      "appointment_request": 1
+    }
+  },
+  "stress": {
+    "precision": 0.5294117647058824,
+    "recall": 0.6,
+    "f1-score": 0.5625,
+    "support": 15,
+    "confused_with": {
+      "suicide_intent": 1,
+      "self_harm": 1
+    }
+  },
+  "appointment_request": {
+    "precision": 0.7058823529411765,
+    "recall": 0.8571428571428571,
+    "f1-score": 0.7741935483870968,
+    "support": 14,
+    "confused_with": {
+      "emergency": 2
+    }
+  },
+  "mood_unhappy": {
+    "precision": 0.5,
+    "recall": 0.35714285714285715,
+    "f1-score": 0.41666666666666663,
+    "support": 14,
+    "confused_with": {
+      "mood_happy": 6,
+      "stress": 2
+    }
+  },
+  "accuracy": 0.6166666666666667,
+  "macro avg": {
+    "precision": 0.6086353733412557,
+    "recall": 0.6119457884163766,
+    "f1-score": 0.6025231919867264,
+    "support": 120
+  },
+  "weighted avg": {
+    "precision": 0.6189713309566252,
+    "recall": 0.6166666666666667,
+    "f1-score": 0.6095751757374303,
+    "support": 120
+  },
+  "micro avg": {
+    "precision": 0.6166666666666667,
+    "recall": 0.6166666666666667,
+    "f1-score": 0.6166666666666667,
+    "support": 120
+  }
+}

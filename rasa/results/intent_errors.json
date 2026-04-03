@@ -1,0 +1,370 @@
+[
+  {
+    "text": "I want to kill myself",
+    "intent": "suicide_intent",
+    "intent_prediction": {
+      "name": "self_harm",
+      "confidence": 0.9798409938812256
+    }
+  },
+  {
+    "text": "burning my arm with a lighter",
+    "intent": "self_harm",
+    "intent_prediction": {
+      "name": "stress",
+      "confidence": 0.9160786271095276
+    }
+  },
+  {
+    "text": "too much work",
+    "intent": "stress",
+    "intent_prediction": {
+      "name": "academic_pressure",
+      "confidence": 0.99556964635849
+    }
+  },
+  {
+    "text": "so many deadlines",
+    "intent": "stress",
+    "intent_prediction": {
+      "name": "suicide_intent",
+      "confidence": 0.624705970287323
+    }
+  },
+  {
+    "text": "everything is piling up",
+    "intent": "stress",
+    "intent_prediction": {
+      "name": "mood_happy",
+      "confidence": 0.9979846477508545
+    }
+  },
+  {
+    "text": "i might fail this semester",
+    "intent": "academic_pressure",
+    "intent_prediction": {
+      "name": "emergency",
+      "confidence": 0.4775819182395935
+    }
+  },
+  {
+    "text": "i need to see someone face to face",
+    "intent": "appointment_request",
+    "intent_prediction": {
+      "name": "emergency",
+      "confidence": 0.8918540477752686
+    }
+  },
+  {
+    "text": "help me please",
+    "intent": "emergency",
+    "intent_prediction": {
+      "name": "suicide_intent",
+      "confidence": 0.47230270504951477
+    }
+  },
+  {
+    "text": "happy today",
+    "intent": "mood_happy",
+    "intent_prediction": {
+      "name": "mood_unhappy",
+      "confidence": 0.9999465942382812
+    }
+  },
+  {
+    "text": "i feel amazing",
+    "intent": "mood_happy",
+    "intent_prediction": {
+      "name": "mood_unhappy",
+      "confidence": 0.995119571685791
+    }
+  },
+  {
+    "text": "life is pointless",
+    "intent": "suicide_intent",
+    "intent_prediction": {
+      "name": "appointment_request",
+      "confidence": 0.8013250231742859
+    }
+  },
+  {
+    "text": "struggling with my courses",
+    "intent": "academic_pressure",
+    "intent_prediction": {
+      "name": "self_harm",
+      "confidence": 0.9941350817680359
+    }
+  },
+  {
+    "text": "i want to know my depression level",
+    "intent": "phq9_retake",
+    "intent_prediction": {
+      "name": "appointment_request",
+      "confidence": 0.34876275062561035
+    }
+  },
+  {
+    "text": "someone is in danger",
+    "intent": "emergency",
+    "intent_prediction": {
+      "name": "appointment_request",
+      "confidence": 0.9847756028175354
+    }
+  },
+  {
+    "text": "call the police",
+    "intent": "emergency",
+    "intent_prediction": {
+      "name": "phq9_retake",
+      "confidence": 0.6255331039428711
+    }
+  },
+  {
+    "text": "I feel sad",
+    "intent": "mood_unhappy",
+    "intent_prediction": {
+      "name": "mood_happy",
+      "confidence": 0.9956539869308472
+    }
+  },
+  {
+    "text": "i am so lonely",
+    "intent": "mood_unhappy",
+    "intent_prediction": {
+      "name": "stress",
+      "confidence": 0.5061443448066711
+    }
+  },
+  {
+    "text": "i feel hopeless",
+    "intent": "mood_unhappy",
+    "intent_prediction": {
+      "name": "mood_happy",
+      "confidence": 0.5020521879196167
+    }
+  },
+  {
+    "text": "wonderful day",
+    "intent": "mood_happy",
+    "intent_prediction": {
+      "name": "mood_unhappy",
+      "confidence": 0.9367901086807251
+    }
+  },
+  {
+    "text": "feeling positive",
+    "intent": "mood_happy",
+    "intent_prediction": {
+      "name": "mood_unhappy",
+      "confidence": 0.9984464049339294
+    }
+  },
+  {
+    "text": "i like seeing my own blood",
+    "intent": "self_harm",
+    "intent_prediction": {
+      "name": "stress",
+      "confidence": 0.4654473066329956
+    }
+  },
+  {
+    "text": "self injury helps me cope",
+    "intent": "self_harm",
+    "intent_prediction": {
+      "name": "emergency",
+      "confidence": 0.6901248693466187
+    }
+  },
+  {
+    "text": "overwhelmed",
+    "intent": "stress",
+    "intent_prediction": {
+      "name": "emergency",
+      "confidence": 0.8460698127746582
+    }
+  },
+  {
+    "text": "academic burnout",
+    "intent": "academic_pressure",
+    "intent_prediction": {
+      "name": "stress",
+      "confidence": 0.5006400942802429
+    }
+  },
+  {
+    "text": "final year project is stressing me out",
+    "intent": "academic_pressure",
+    "intent_prediction": {
+      "name": "stress",
+      "confidence": 0.9992249011993408
+    }
+  },
+  {
+    "text": "i need professional help",
+    "intent": "appointment_request",
+    "intent_prediction": {
+      "name": "emergency",
+      "confidence": 0.9992707371711731
+    }
+  },
+  {
+    "text": "feeling low",
+    "intent": "mood_unhappy",
+    "intent_prediction": {
+      "name": "mood_happy",
+      "confidence": 0.6581931710243225
+    }
+  },
+  {
+    "text": "life is good",
+    "intent": "mood_happy",
+    "intent_prediction": {
+      "name": "suicide_intent",
+      "confidence": 0.9997710585594177
+    }
+  },
+  {
+    "text": "I want to feel pain",
+    "intent": "self_harm",
+    "intent_prediction": {
+      "name": "phq9_retake",
+      "confidence": 0.742653489112854
+    }
+  },
+  {
+    "text": "i want to inflict pain on myself",
+    "intent": "self_harm",
+    "intent_prediction": {
+      "name": "suicide_intent",
+      "confidence": 0.9058032035827637
+    }
+  },
+  {
+    "text": "my gpa is dropping",
+    "intent": "academic_pressure",
+    "intent_prediction": {
+      "name": "mood_happy",
+      "confidence": 0.5084530711174011
+    }
+  },
+  {
+    "text": "i need assistance right now",
+    "intent": "emergency",
+    "intent_prediction": {
+      "name": "appointment_request",
+      "confidence": 0.8339740633964539
+    }
+  },
+  {
+    "text": "crying all day",
+    "intent": "mood_unhappy",
+    "intent_prediction": {
+      "name": "mood_happy",
+      "confidence": 0.9903443455696106
+    }
+  },
+  {
+    "text": "i feel empty inside",
+    "intent": "mood_unhappy",
+    "intent_prediction": {
+      "name": "mood_happy",
+      "confidence": 0.8692079782485962
+    }
+  },
+  {
+    "text": "my heart is broken",
+    "intent": "mood_unhappy",
+    "intent_prediction": {
+      "name": "self_harm",
+      "confidence": 0.9804189801216125
+    }
+  },
+  {
+    "text": "everything is awesome",
+    "intent": "mood_happy",
+    "intent_prediction": {
+      "name": "stress",
+      "confidence": 0.9991961121559143
+    }
+  },
+  {
+    "text": "there is no reason to live",
+    "intent": "suicide_intent",
+    "intent_prediction": {
+      "name": "appointment_request",
+      "confidence": 0.8752630949020386
+    }
+  },
+  {
+    "text": "i scratch my skin until it bleeds",
+    "intent": "self_harm",
+    "intent_prediction": {
+      "name": "academic_pressure",
+      "confidence": 0.48718366026878357
+    }
+  },
+  {
+    "text": "banging my head against the wall",
+    "intent": "self_harm",
+    "intent_prediction": {
+      "name": "phq9_retake",
+      "confidence": 0.9917425513267517
+    }
+  },
+  {
+    "text": "i am burning out",
+    "intent": "stress",
+    "intent_prediction": {
+      "name": "self_harm",
+      "confidence": 0.9987310767173767
+    }
+  },
+  {
+    "text": "can't relax at all",
+    "intent": "stress",
+    "intent_prediction": {
+      "name": "mood_unhappy",
+      "confidence": 0.7881767153739929
+    }
+  },
+  {
+    "text": "too much homework",
+    "intent": "academic_pressure",
+    "intent_prediction": {
+      "name": "stress",
+      "confidence": 1.0
+    }
+  },
+  {
+    "text": "i am behind on all my submissions",
+    "intent": "academic_pressure",
+    "intent_prediction": {
+      "name": "suicide_intent",
+      "confidence": 0.9079951047897339
+    }
+  },
+  {
+    "text": "I am depressed",
+    "intent": "mood_unhappy",
+    "intent_prediction": {
+      "name": "stress",
+      "confidence": 0.9997969269752502
+    }
+  },
+  {
+    "text": "just having a bad day",
+    "intent": "mood_unhappy",
+    "intent_prediction": {
+      "name": "mood_happy",
+      "confidence": 0.8370586037635803
+    }
+  },
+  {
+    "text": "i am doing well",
+    "intent": "mood_happy",
+    "intent_prediction": {
+      "name": "suicide_intent",
+      "confidence": 0.9342724680900574
+    }
+  }
+]

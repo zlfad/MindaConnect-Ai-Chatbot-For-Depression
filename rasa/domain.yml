@@ -1,0 +1,20 @@
+version: "3.1"
+
+intents:
+  - suicide_intent
+  - self_harm
+  - stress
+  - academic_pressure
+  - appointment_request
+  - phq9_retake
+  - emergency
+  - mood_unhappy
+  - mood_happy
+
+responses:
+  utter_default:
+    - text: "I hear you."
+
+session_config:
+  session_expiration_time: 60
+  carry_over_slots_to_new_session: true

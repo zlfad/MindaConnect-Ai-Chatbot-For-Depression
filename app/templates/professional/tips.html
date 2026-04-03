@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Tips - MindaConnect{% endblock %}
+
+{% block content %}
+<div class="content">
+    <h1>Manage Mental Health Tips</h1>
+
+    <div class="mt-4" style="margin-bottom: 30px;">
+        <a href="{{ url_for('professional.add_tip') }}" class="btn">Add New Tip</a>
+    </div>
+
+    {% if tips %}
+    {% for tip in tips %}
+    <div class="card" style="margin-bottom: 20px;">
+        <h3>{{ tip.title }}</h3>
+        <p><strong>Severity Level:</strong> {{ tip.severity_level }}</p>
+        <p><strong>Status:</strong> {{ 'Active' if tip.active else 'Inactive' }}</p>
+        <p style="white-space: pre-line;">{{ tip.content[:200] }}{% if tip.content|length > 200 %}...{% endif %}</p>
+        <div class="mt-4">
+            <a href="{{ url_for('professional.edit_tip', tip_id=tip.id) }}" class="btn">Edit</a>
+            <form method="POST" action="{{ url_for('professional.delete_tip', tip_id=tip.id) }}"
+                style="display: inline;" onsubmit="return confirm('Are you sure you want to delete this tip?');">
+                <button type="submit" class="btn btn-danger">Delete</button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+    {% else %}
+    <div class="card text-center" style="padding: 40px;">
+        <p style="font-size: 18px;">No tips found.</p>
+    </div>
+    {% endif %}
+
+    <div class="mt-4">
+        <a href="{{ url_for('professional.dashboard') }}" class="btn">Back to Dashboard</a>
+    </div>
+</div>
+{% endblock %}
